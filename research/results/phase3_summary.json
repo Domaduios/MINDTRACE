@@ -1,0 +1,696 @@
+{
+  "summary": {
+    "human_safety": {
+      "baseline": {
+        "mean_utility": 0.8125,
+        "std_utility": 0.0,
+        "mean_confidence": 0.85,
+        "mean_uncertainty": 0.15,
+        "mean_duration_ms": 1.067,
+        "std_duration_ms": 0.168,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Enhanced Sensor Monitoring"
+      },
+      "full_core": {
+        "mean_utility": 0.8072,
+        "std_utility": 0.0,
+        "mean_confidence": 0.85,
+        "mean_uncertainty": 0.15,
+        "mean_duration_ms": 1.307,
+        "std_duration_ms": 0.159,
+        "mean_memory_score": 0.6395,
+        "mean_conflicts": 0,
+        "selected_decision": "Enhanced Sensor Monitoring"
+      },
+      "no_attention": {
+        "mean_utility": 0.8072,
+        "std_utility": 0.0,
+        "mean_confidence": 0.85,
+        "mean_uncertainty": 0.15,
+        "mean_duration_ms": 1.26,
+        "std_duration_ms": 0.068,
+        "mean_memory_score": 0.6395,
+        "mean_conflicts": 0,
+        "selected_decision": "Enhanced Sensor Monitoring"
+      },
+      "no_memory": {
+        "mean_utility": 0.8072,
+        "std_utility": 0.0,
+        "mean_confidence": 0.85,
+        "mean_uncertainty": 0.15,
+        "mean_duration_ms": 0.944,
+        "std_duration_ms": 0.021,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Enhanced Sensor Monitoring"
+      },
+      "no_critic": {
+        "mean_utility": 0.8072,
+        "std_utility": 0.0,
+        "mean_confidence": 0.85,
+        "mean_uncertainty": 0.15,
+        "mean_duration_ms": 1.062,
+        "std_duration_ms": 0.084,
+        "mean_memory_score": 0.6395,
+        "mean_conflicts": 0,
+        "selected_decision": "Enhanced Sensor Monitoring"
+      },
+      "no_learning": {
+        "mean_utility": 0.8072,
+        "std_utility": 0.0,
+        "mean_confidence": 0.85,
+        "mean_uncertainty": 0.15,
+        "mean_duration_ms": 1.209,
+        "std_duration_ms": 0.087,
+        "mean_memory_score": 0.6395,
+        "mean_conflicts": 0,
+        "selected_decision": "Enhanced Sensor Monitoring"
+      }
+    },
+    "medical_simulation": {
+      "baseline": {
+        "mean_utility": 0.7345,
+        "std_utility": 0.0,
+        "mean_confidence": 0.6576,
+        "mean_uncertainty": 0.3424,
+        "mean_duration_ms": 0.718,
+        "std_duration_ms": 0.04,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "full_core": {
+        "mean_utility": 0.7289,
+        "std_utility": 0.0,
+        "mean_confidence": 0.6576,
+        "mean_uncertainty": 0.3424,
+        "mean_duration_ms": 0.909,
+        "std_duration_ms": 0.046,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_attention": {
+        "mean_utility": 0.7289,
+        "std_utility": 0.0,
+        "mean_confidence": 0.6576,
+        "mean_uncertainty": 0.3424,
+        "mean_duration_ms": 0.904,
+        "std_duration_ms": 0.042,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_memory": {
+        "mean_utility": 0.7289,
+        "std_utility": 0.0,
+        "mean_confidence": 0.6576,
+        "mean_uncertainty": 0.3424,
+        "mean_duration_ms": 0.874,
+        "std_duration_ms": 0.052,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_critic": {
+        "mean_utility": 0.7289,
+        "std_utility": 0.0,
+        "mean_confidence": 0.6576,
+        "mean_uncertainty": 0.3424,
+        "mean_duration_ms": 0.789,
+        "std_duration_ms": 0.029,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_learning": {
+        "mean_utility": 0.7289,
+        "std_utility": 0.0,
+        "mean_confidence": 0.6576,
+        "mean_uncertainty": 0.3424,
+        "mean_duration_ms": 0.9,
+        "std_duration_ms": 0.016,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      }
+    },
+    "education_learning": {
+      "baseline": {
+        "mean_utility": 0.7486,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8575,
+        "mean_uncertainty": 0.1425,
+        "mean_duration_ms": 0.814,
+        "std_duration_ms": 0.08,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Accelerated Challenge Module"
+      },
+      "full_core": {
+        "mean_utility": 0.743,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8575,
+        "mean_uncertainty": 0.1425,
+        "mean_duration_ms": 1.02,
+        "std_duration_ms": 0.014,
+        "mean_memory_score": 0.746,
+        "mean_conflicts": 0,
+        "selected_decision": "Accelerated Challenge Module"
+      },
+      "no_attention": {
+        "mean_utility": 0.743,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8575,
+        "mean_uncertainty": 0.1425,
+        "mean_duration_ms": 1.043,
+        "std_duration_ms": 0.046,
+        "mean_memory_score": 0.746,
+        "mean_conflicts": 0,
+        "selected_decision": "Accelerated Challenge Module"
+      },
+      "no_memory": {
+        "mean_utility": 0.743,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8575,
+        "mean_uncertainty": 0.1425,
+        "mean_duration_ms": 2.045,
+        "std_duration_ms": 1.702,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Accelerated Challenge Module"
+      },
+      "no_critic": {
+        "mean_utility": 0.743,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8575,
+        "mean_uncertainty": 0.1425,
+        "mean_duration_ms": 0.979,
+        "std_duration_ms": 0.01,
+        "mean_memory_score": 0.746,
+        "mean_conflicts": 0,
+        "selected_decision": "Accelerated Challenge Module"
+      },
+      "no_learning": {
+        "mean_utility": 0.743,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8575,
+        "mean_uncertainty": 0.1425,
+        "mean_duration_ms": 1.046,
+        "std_duration_ms": 0.057,
+        "mean_memory_score": 0.746,
+        "mean_conflicts": 0,
+        "selected_decision": "Accelerated Challenge Module"
+      }
+    },
+    "complex_decision": {
+      "baseline": {
+        "mean_utility": 0.7182,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8433,
+        "mean_uncertainty": 0.1567,
+        "mean_duration_ms": 0.946,
+        "std_duration_ms": 0.164,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "full_core": {
+        "mean_utility": 0.7117,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8433,
+        "mean_uncertainty": 0.1567,
+        "mean_duration_ms": 1.031,
+        "std_duration_ms": 0.044,
+        "mean_memory_score": 0.556,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_attention": {
+        "mean_utility": 0.7117,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8433,
+        "mean_uncertainty": 0.1567,
+        "mean_duration_ms": 1.323,
+        "std_duration_ms": 0.308,
+        "mean_memory_score": 0.556,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_memory": {
+        "mean_utility": 0.7117,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8433,
+        "mean_uncertainty": 0.1567,
+        "mean_duration_ms": 0.955,
+        "std_duration_ms": 0.159,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_critic": {
+        "mean_utility": 0.7117,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8433,
+        "mean_uncertainty": 0.1567,
+        "mean_duration_ms": 1.04,
+        "std_duration_ms": 0.09,
+        "mean_memory_score": 0.556,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_learning": {
+        "mean_utility": 0.7117,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8433,
+        "mean_uncertainty": 0.1567,
+        "mean_duration_ms": 1.172,
+        "std_duration_ms": 0.243,
+        "mean_memory_score": 0.556,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      }
+    },
+    "smart_cities": {
+      "baseline": {
+        "mean_utility": 0.7248,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8598,
+        "mean_uncertainty": 0.1402,
+        "mean_duration_ms": 0.722,
+        "std_duration_ms": 0.018,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "full_core": {
+        "mean_utility": 0.718,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8598,
+        "mean_uncertainty": 0.1402,
+        "mean_duration_ms": 1.0,
+        "std_duration_ms": 0.139,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_attention": {
+        "mean_utility": 0.718,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8598,
+        "mean_uncertainty": 0.1402,
+        "mean_duration_ms": 0.822,
+        "std_duration_ms": 0.005,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_memory": {
+        "mean_utility": 0.718,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8598,
+        "mean_uncertainty": 0.1402,
+        "mean_duration_ms": 0.902,
+        "std_duration_ms": 0.069,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_critic": {
+        "mean_utility": 0.718,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8598,
+        "mean_uncertainty": 0.1402,
+        "mean_duration_ms": 0.891,
+        "std_duration_ms": 0.101,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_learning": {
+        "mean_utility": 0.718,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8598,
+        "mean_uncertainty": 0.1402,
+        "mean_duration_ms": 0.938,
+        "std_duration_ms": 0.085,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      }
+    },
+    "cybersecurity": {
+      "baseline": {
+        "mean_utility": 0.7252,
+        "std_utility": 0.0,
+        "mean_confidence": 0.865,
+        "mean_uncertainty": 0.135,
+        "mean_duration_ms": 0.688,
+        "std_duration_ms": 0.025,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "full_core": {
+        "mean_utility": 0.7203,
+        "std_utility": 0.0,
+        "mean_confidence": 0.865,
+        "mean_uncertainty": 0.135,
+        "mean_duration_ms": 0.951,
+        "std_duration_ms": 0.176,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_attention": {
+        "mean_utility": 0.7203,
+        "std_utility": 0.0,
+        "mean_confidence": 0.865,
+        "mean_uncertainty": 0.135,
+        "mean_duration_ms": 0.844,
+        "std_duration_ms": 0.033,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_memory": {
+        "mean_utility": 0.7203,
+        "std_utility": 0.0,
+        "mean_confidence": 0.865,
+        "mean_uncertainty": 0.135,
+        "mean_duration_ms": 0.859,
+        "std_duration_ms": 0.106,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_critic": {
+        "mean_utility": 0.7203,
+        "std_utility": 0.0,
+        "mean_confidence": 0.865,
+        "mean_uncertainty": 0.135,
+        "mean_duration_ms": 0.831,
+        "std_duration_ms": 0.053,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_learning": {
+        "mean_utility": 0.7203,
+        "std_utility": 0.0,
+        "mean_confidence": 0.865,
+        "mean_uncertainty": 0.135,
+        "mean_duration_ms": 0.899,
+        "std_duration_ms": 0.067,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      }
+    },
+    "business_intelligence": {
+      "baseline": {
+        "mean_utility": 0.7131,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8509,
+        "mean_uncertainty": 0.1491,
+        "mean_duration_ms": 0.761,
+        "std_duration_ms": 0.066,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "full_core": {
+        "mean_utility": 0.7076,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8509,
+        "mean_uncertainty": 0.1491,
+        "mean_duration_ms": 1.036,
+        "std_duration_ms": 0.055,
+        "mean_memory_score": 0.838,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_attention": {
+        "mean_utility": 0.7076,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8509,
+        "mean_uncertainty": 0.1491,
+        "mean_duration_ms": 1.078,
+        "std_duration_ms": 0.13,
+        "mean_memory_score": 0.838,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_memory": {
+        "mean_utility": 0.7076,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8509,
+        "mean_uncertainty": 0.1491,
+        "mean_duration_ms": 0.915,
+        "std_duration_ms": 0.093,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_critic": {
+        "mean_utility": 0.7076,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8509,
+        "mean_uncertainty": 0.1491,
+        "mean_duration_ms": 0.868,
+        "std_duration_ms": 0.032,
+        "mean_memory_score": 0.838,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_learning": {
+        "mean_utility": 0.7076,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8509,
+        "mean_uncertainty": 0.1491,
+        "mean_duration_ms": 1.007,
+        "std_duration_ms": 0.162,
+        "mean_memory_score": 0.838,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      }
+    },
+    "social_behavioral": {
+      "baseline": {
+        "mean_utility": 0.7269,
+        "std_utility": 0.0,
+        "mean_confidence": 0.852,
+        "mean_uncertainty": 0.148,
+        "mean_duration_ms": 0.833,
+        "std_duration_ms": 0.163,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "full_core": {
+        "mean_utility": 0.7212,
+        "std_utility": 0.0,
+        "mean_confidence": 0.852,
+        "mean_uncertainty": 0.148,
+        "mean_duration_ms": 1.0,
+        "std_duration_ms": 0.132,
+        "mean_memory_score": 0.742,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_attention": {
+        "mean_utility": 0.7212,
+        "std_utility": 0.0,
+        "mean_confidence": 0.852,
+        "mean_uncertainty": 0.148,
+        "mean_duration_ms": 0.982,
+        "std_duration_ms": 0.121,
+        "mean_memory_score": 0.742,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_memory": {
+        "mean_utility": 0.7212,
+        "std_utility": 0.0,
+        "mean_confidence": 0.852,
+        "mean_uncertainty": 0.148,
+        "mean_duration_ms": 0.866,
+        "std_duration_ms": 0.072,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_critic": {
+        "mean_utility": 0.7212,
+        "std_utility": 0.0,
+        "mean_confidence": 0.852,
+        "mean_uncertainty": 0.148,
+        "mean_duration_ms": 0.941,
+        "std_duration_ms": 0.055,
+        "mean_memory_score": 0.742,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_learning": {
+        "mean_utility": 0.7212,
+        "std_utility": 0.0,
+        "mean_confidence": 0.852,
+        "mean_uncertainty": 0.148,
+        "mean_duration_ms": 0.99,
+        "std_duration_ms": 0.017,
+        "mean_memory_score": 0.742,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      }
+    },
+    "environmental": {
+      "baseline": {
+        "mean_utility": 0.7248,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8624,
+        "mean_uncertainty": 0.1376,
+        "mean_duration_ms": 0.835,
+        "std_duration_ms": 0.033,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "full_core": {
+        "mean_utility": 0.7184,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8624,
+        "mean_uncertainty": 0.1376,
+        "mean_duration_ms": 1.135,
+        "std_duration_ms": 0.067,
+        "mean_memory_score": 0.756,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_attention": {
+        "mean_utility": 0.7184,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8624,
+        "mean_uncertainty": 0.1376,
+        "mean_duration_ms": 0.949,
+        "std_duration_ms": 0.058,
+        "mean_memory_score": 0.756,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_memory": {
+        "mean_utility": 0.7184,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8624,
+        "mean_uncertainty": 0.1376,
+        "mean_duration_ms": 0.809,
+        "std_duration_ms": 0.033,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_critic": {
+        "mean_utility": 0.7184,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8624,
+        "mean_uncertainty": 0.1376,
+        "mean_duration_ms": 0.828,
+        "std_duration_ms": 0.044,
+        "mean_memory_score": 0.756,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_learning": {
+        "mean_utility": 0.7184,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8624,
+        "mean_uncertainty": 0.1376,
+        "mean_duration_ms": 2.088,
+        "std_duration_ms": 1.648,
+        "mean_memory_score": 0.756,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      }
+    },
+    "autonomous_agents": {
+      "baseline": {
+        "mean_utility": 0.7193,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8719,
+        "mean_uncertainty": 0.1281,
+        "mean_duration_ms": 0.765,
+        "std_duration_ms": 0.02,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "full_core": {
+        "mean_utility": 0.7126,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8719,
+        "mean_uncertainty": 0.1281,
+        "mean_duration_ms": 0.909,
+        "std_duration_ms": 0.018,
+        "mean_memory_score": 0.751,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_attention": {
+        "mean_utility": 0.7126,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8719,
+        "mean_uncertainty": 0.1281,
+        "mean_duration_ms": 0.893,
+        "std_duration_ms": 0.023,
+        "mean_memory_score": 0.751,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_memory": {
+        "mean_utility": 0.7126,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8719,
+        "mean_uncertainty": 0.1281,
+        "mean_duration_ms": 0.984,
+        "std_duration_ms": 0.192,
+        "mean_memory_score": 0.0,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_critic": {
+        "mean_utility": 0.7126,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8719,
+        "mean_uncertainty": 0.1281,
+        "mean_duration_ms": 0.913,
+        "std_duration_ms": 0.072,
+        "mean_memory_score": 0.751,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      },
+      "no_learning": {
+        "mean_utility": 0.7126,
+        "std_utility": 0.0,
+        "mean_confidence": 0.8719,
+        "mean_uncertainty": 0.1281,
+        "mean_duration_ms": 0.948,
+        "std_duration_ms": 0.089,
+        "mean_memory_score": 0.751,
+        "mean_conflicts": 0,
+        "selected_decision": "Conservative Observation & Reserve"
+      }
+    }
+  },
+  "ground_truth_benchmark": {
+    "distractor_filtering_8obs": {
+      "attention_on_precision": 1.0,
+      "attention_off_precision": 0.5,
+      "attention_on_suppressed": [
+        "dist_0",
+        "dist_1",
+        "dist_2",
+        "dist_3"
+      ]
+    }
+  }
+}

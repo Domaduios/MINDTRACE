@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #070B18;
+    color: #F1F5F9;
+    font-family: "Inter", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #070B18;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #24324B;
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3B82F6;
+  }
+}
+
+.mt-panel {
+  background-color: #101A30;
+  border: 1px solid #24324B;
+  border-radius: 0.75rem;
+}
+
+.mt-panel-elevated {
+  background-color: #15213A;
+  border: 1px solid #24324B;
+  border-radius: 0.75rem;
+}
+
+.mt-subtle-glow {
+  box-shadow: 0 0 24px rgba(34, 211, 238, 0.08), 0 0 12px rgba(59, 130, 246, 0.08);
+}
+
+.react-flow__controls button {
+  background-color: #101A30 !important;
+  border-color: #24324B !important;
+  color: #F1F5F9 !important;
+}

@@ -1,0 +1,60 @@
+{
+  "experiment_id": "phase3_cognitive_ablation_v1",
+  "seeds": [42, 43, 44],
+  "domains": [
+    "human_safety",
+    "medical_simulation",
+    "education_learning",
+    "complex_decision",
+    "smart_cities",
+    "cybersecurity",
+    "business_intelligence",
+    "social_behavioral",
+    "environmental",
+    "autonomous_agents"
+  ],
+  "configurations": {
+    "baseline": {
+      "attention_enabled": false,
+      "memory_enabled": false,
+      "critic_enabled": false,
+      "learning_enabled": false,
+      "affective_enabled": false
+    },
+    "full_core": {
+      "attention_enabled": true,
+      "memory_enabled": true,
+      "critic_enabled": true,
+      "learning_enabled": true,
+      "affective_enabled": true
+    },
+    "no_attention": {
+      "attention_enabled": false,
+      "memory_enabled": true,
+      "critic_enabled": true,
+      "learning_enabled": true,
+      "affective_enabled": true
+    },
+    "no_memory": {
+      "attention_enabled": true,
+      "memory_enabled": false,
+      "critic_enabled": true,
+      "learning_enabled": true,
+      "affective_enabled": true
+    },
+    "no_critic": {
+      "attention_enabled": true,
+      "memory_enabled": true,
+      "critic_enabled": false,
+      "learning_enabled": true,
+      "affective_enabled": true
+    },
+    "no_learning": {
+      "attention_enabled": true,
+      "memory_enabled": true,
+      "critic_enabled": true,
+      "learning_enabled": false,
+      "affective_enabled": true
+    }
+  }
+}
