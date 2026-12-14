@@ -7,11 +7,22 @@ services:
       POSTGRES_PASSWORD: mindtrace_dev_password
       POSTGRES_DB: mindtrace
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - mindtrace_pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U mindtrace"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: mindtrace-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -23,12 +34,15 @@ services:
     container_name: mindtrace-backend
     environment:
       DATABASE_URL: postgresql+psycopg://mindtrace:mindtrace_dev_password@db:5432/mindtrace
+      REDIS_URL: redis://redis:6379/0
       MINDTRACE_SECRET_KEY: dev-docker-secret-key-change-in-prod
       CORS_ORIGINS: http://localhost:5173,http://localhost:3000
     ports:
       - "8000:8000"
     depends_on:
       db:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     volumes:
       - ./backend:/app

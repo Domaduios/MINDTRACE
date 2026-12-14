@@ -6,10 +6,10 @@
 - [x] **4. Architecture, sequence, data-flow & agent diagrams**: `FINAL_DELIVERY/MINDTRACE_Architecture_Diagrams/*.png` (4 PNGs).
 - [x] **5. Complete frontend & backend verification**: 14 React pages + FastAPI v1 REST & WebSocket verified.
 - [x] **6. Explainable AI verification**: Cognitive Studio stage payloads, snapshots, agent messages, and MCDA rationales verified.
-- [x] **7. Comprehensive backend, frontend, integration & E2E testing**: `pytest` **27 passed** (`5.49s`), `vitest` **12 passed** (`2.73s`), `vite build` **passed** (`4.95s`).
+- [x] **7. Comprehensive backend, frontend, integration & E2E testing**: `pytest` **29 passed** against live PostgreSQL 16 + Redis 7 (`96.25s`), `vitest` **12 passed**, `vite build` **passed**.
 - [x] **8. Scientific baseline comparisons & ablation studies**: 180-run Phase 3 suite (`research/results/phase3_raw_results.csv`, `phase3_summary.json`) + 8-obs distractor benchmark (`1.00` vs `0.50` precision) + `std_utility=0.0` mathematical proof (`test_utility_determinism_and_input_sensitivity`).
 - [x] **9. Dataset & knowledge base reproducibility**: `research/datasets/{knowledge_base.json,synthetic_benchmark_dataset.json,preprocess_and_validate.py,README.md}` validated.
-- [x] **10. Performance, reliability & security audit**: `research/results/performance_benchmark.json` (`POST /simulations/run` mean `14.441 ms`), strict JWT, IDOR isolation, Redis-backed multi-worker rate limiter (`test_multi_worker_shared_rate_limiting`), PostgreSQL DDL verified (`test_postgresql_dialect_ddl_compiles_all_23_tables`; live Docker daemon unavailable).
+- [x] **10. Performance, reliability & security audit**: `research/results/performance_benchmark.json` (`POST /simulations/run` mean `14.441 ms`), strict JWT, IDOR isolation, live Redis 7 multi-worker rate limiter (`test_live_redis_7_multi_worker_rate_limiting`), live PostgreSQL 16 Alembic migration + concurrency/rollback (`test_live_postgresql_16_transactions_rollback_and_concurrency`).
 - [x] **11. Optional Gemini API integration**: Live `gemini-3.5-flash-lite` verified via `OptionalGeminiAdapter` & `POST /api/v1/simulations/{id}/explain` + invalid/quota/disabled fallbacks (`test_gemini_live_integration_and_fallbacks`); key stored strictly in gitignored `.env`.
 - [x] **12. Technical report PDF & editable DOCX**: `FINAL_DELIVERY/MINDTRACE_Final_Technical_Report.{pdf,docx}`.
 - [x] **13. Defense PowerPoint**: `FINAL_DELIVERY/MINDTRACE_Defense_Presentation.pptx` with genuine live screenshots (`FINAL_DELIVERY/screenshots/*.png`).

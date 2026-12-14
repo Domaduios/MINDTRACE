@@ -314,8 +314,8 @@ def generate_pptx(perf: dict) -> None:
             "180-run controlled ablation across 10 domains x 6 configs x 3 seeds",
             "Distractor Benchmark: Attention precision 1.00 vs 0.50 without attention",
             f"API Performance: Simulation run mean {perf['POST /api/v1/simulations/run']['mean_ms']} ms (p95 {perf['POST /api/v1/simulations/run']['p95_ms']} ms)",
-            "Tests: 27/27 backend pytest + 12/12 frontend vitest + clean Vite build",
-            "Live Gemini (gemini-3.5-flash-lite) + Redis multi-worker rate limiter verified",
+            "Tests: 29/29 backend pytest (PostgreSQL 16 + Redis 7) + 12/12 frontend vitest + Vite build",
+            "Live Gemini (gemini-3.5-flash-lite) + Redis 7 multi-worker rate limiter verified",
         ],
     )
     add_slide("Thank You — Live Defense & Q&A", [
@@ -407,7 +407,7 @@ def main() -> None:
         "Automated Test Suites, 180-Run Ablations, Ground-Truth Benchmarks & Limitations",
         [
             ("1. Automated Test Results", [
-                "Backend pytest: 27 passed, 0 failed. Frontend vitest: 12 passed, 0 failed. Production build: tsc -b && vite build passed (0 errors). Clean-DB Alembic migration passed. Live Gemini (gemini-3.5-flash-lite) & Redis multi-worker rate limiter verified.",
+                "Backend pytest (PostgreSQL 16 + Redis 7): 29 passed, 0 failed. Frontend vitest: 12 passed, 0 failed. Production build: tsc -b && vite build passed (0 errors). Alembic upgrade head on PostgreSQL 16 passed. Live Gemini (gemini-3.5-flash-lite) & Redis 7 multi-worker rate limiter verified.",
             ]),
             ("2. Scientific Ablation & Ground-Truth Results", [
                 "Distractor Benchmark: Attention precision 1.00 vs 0.50 without attention. Affective modulation shifts expected utility across all 10 domains (human_safety: 0.8125 -> 0.8072).",

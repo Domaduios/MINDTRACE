@@ -4,7 +4,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-os.environ["DATABASE_URL"] = "sqlite:///./test_mindtrace.db"
+TEST_DB_URL = os.environ.get("TEST_DATABASE_URL", "sqlite:///./test_mindtrace.db")
+os.environ["DATABASE_URL"] = TEST_DB_URL
 
 from backend.database.base import Base
 from backend.database.seed import seed_database
@@ -12,8 +13,8 @@ from backend.database.session import get_db
 from backend.main import create_app
 
 
-TEST_DB_URL = "sqlite:///./test_mindtrace.db"
-test_engine = create_engine(TEST_DB_URL, connect_args={"check_same_thread": False})
+_connect_args = {"check_same_thread": False} if TEST_DB_URL.startswith("sqlite") else {}
+test_engine = create_engine(TEST_DB_URL, connect_args=_connect_args)
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=test_engine)
 
 
