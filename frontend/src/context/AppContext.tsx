@@ -52,10 +52,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const notify = (type: "success" | "error" | "info", message: string) => {
     const id = Math.random().toString(36).slice(2);
-    setToasts((prev) => [...prev, { id, type, message }]);
+    setToasts((prev) => {
+      if (prev.some((item) => item.type === type && item.message === message)) {
+        return prev;
+      }
+      return [...prev, { id, type, message }];
+    });
     setTimeout(() => {
       setToasts((prev) => prev.filter((item) => item.id !== id));
-    }, 4000);
+    }, 4500);
   };
 
   return (

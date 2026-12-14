@@ -19,7 +19,8 @@ from backend.database.session import SessionLocal, engine
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info("Starting MINDTRACE Cognitive Simulation Platform")
-    Base.metadata.create_all(bind=engine)
+    if engine.dialect.name == "sqlite":
+        Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:
         seed_database(db)

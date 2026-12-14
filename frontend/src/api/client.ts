@@ -7,23 +7,44 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     "Content-Type": "application/json",
     ...(options.headers as Record<string, string> | undefined),
   };
+  const method = (options.method || "GET").toUpperCase();
+  const maxAttempts = method === "GET" ? 2 : 1;
 
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers,
-  });
-
-  if (!res.ok) {
-    let message = `Request failed (${res.status})`;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
-      const body = await res.json();
-      message = body?.error?.message || body?.detail || message;
-    } catch {
-      // ignore parse error
+      const res = await fetch(`${API_BASE}${path}`, {
+        ...options,
+        headers,
+      });
+
+      if (!res.ok) {
+        if (attempt < maxAttempts && [502, 503, 504].includes(res.status)) {
+          await new Promise((r) => setTimeout(r, 600));
+          continue;
+        }
+        let message = `Request to ${path} failed (${res.status})`;
+        try {
+          const body = await res.json();
+          message = body?.error?.message || body?.detail || message;
+        } catch {
+          // ignore parse error
+        }
+        throw new Error(message);
+      }
+      return (await res.json()) as T;
+    } catch (err: any) {
+      const isNetworkErr = err instanceof TypeError || err?.name === "TypeError";
+      if (attempt < maxAttempts && isNetworkErr) {
+        await new Promise((r) => setTimeout(r, 600));
+        continue;
+      }
+      if (isNetworkErr) {
+        throw new Error(`Network error while requesting ${path}: ${err.message || "Failed to fetch"}`);
+      }
+      throw err;
     }
-    throw new Error(message);
   }
-  return res.json() as Promise<T>;
+  throw new Error(`Request to ${path} failed`);
 }
 
 export const api = {

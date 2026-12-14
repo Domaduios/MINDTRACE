@@ -1,6 +1,18 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CheckCircle, Copy, Layers, Play, Plus, Sliders, Sparkles, Trash2 } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle,
+  Copy,
+  FolderOpen,
+  Layers,
+  Play,
+  Plus,
+  RefreshCw,
+  Sliders,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
 import { api } from "../api/client";
 import { useApp } from "../context/AppContext";
 
@@ -10,6 +22,8 @@ export const ScenarioBuilderPage: React.FC = () => {
 
   const [domains, setDomains] = useState<any[]>([]);
   const [scenarios, setScenarios] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [selectedDomain, setSelectedDomain] = useState("human_safety");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -24,16 +38,26 @@ export const ScenarioBuilderPage: React.FC = () => {
   const [validationMsg, setValidationMsg] = useState<string | null>(null);
   const [validationOk, setValidationOk] = useState<boolean>(true);
   const [runningId, setRunningId] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
-  const loadAll = async () => {
+  const loadAll = useCallback(async () => {
+    setLoading(true);
+    setLoadError(null);
     try {
       const [d, s] = await Promise.all([api.getDomains(), api.getScenarios()]);
       setDomains(d);
       setScenarios(s);
+      if (d.length && !d.some((item: any) => item.id === selectedDomain)) {
+        setSelectedDomain(d[0].id);
+      }
     } catch (err: any) {
-      notify("error", err.message);
+      const msg = err?.message || "Failed to load domains and saved scenarios.";
+      setLoadError(msg);
+      notify("error", `Scenario Builder load error: ${msg}`);
+    } finally {
+      setLoading(false);
     }
-  };
+  }, [notify, selectedDomain]);
 
   useEffect(() => {
     loadAll();
@@ -58,6 +82,24 @@ export const ScenarioBuilderPage: React.FC = () => {
     notify("info", `Loaded template: ${tpl.name}`);
   };
 
+  const openScenario = (sc: any) => {
+    setSelectedDomain(sc.domain_id);
+    setName(sc.name);
+    setDescription(sc.description || "");
+    setBudget(sc.constraints?.budget ?? 0.85);
+    setMaxRisk(sc.constraints?.max_risk ?? 0.55);
+    setAttentionCap(sc.parameters?.attention_capacity ?? 4);
+    setAffectiveEnabled(sc.parameters?.affective_enabled ?? true);
+    if (sc.observations?.[0]) {
+      setObsLabel(sc.observations[0].label || "Primary Signal");
+      setObsSeverity(sc.observations[0].severity ?? 0.8);
+      setObsUrgency(sc.observations[0].urgency ?? 0.75);
+      setObsReliability(sc.observations[0].reliability ?? 0.9);
+    }
+    setValidationMsg(null);
+    notify("info", `Opened scenario: ${sc.name}`);
+  };
+
   const buildPayload = () => ({
     domain_id: selectedDomain,
     name: name || `${selectedDomain} Custom Scenario`,
@@ -80,26 +122,33 @@ export const ScenarioBuilderPage: React.FC = () => {
   });
 
   const handleValidate = async () => {
-    const res = await api.validateScenario(buildPayload());
-    setValidationOk(res.valid);
-    if (res.valid) {
-      setValidationMsg("Valid scenario configuration.");
-      notify("success", "Scenario validated successfully.");
-    } else {
-      setValidationMsg(res.errors.join("; "));
-      notify("error", res.errors.join("; "));
+    try {
+      const res = await api.validateScenario(buildPayload());
+      setValidationOk(res.valid);
+      if (res.valid) {
+        setValidationMsg("Valid scenario configuration.");
+        notify("success", "Scenario validated successfully.");
+      } else {
+        setValidationMsg(res.errors.join("; "));
+        notify("error", res.errors.join("; "));
+      }
+    } catch (err: any) {
+      notify("error", `Validation failed: ${err.message}`);
     }
   };
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSaving(true);
     try {
       await api.createScenario(buildPayload());
       notify("success", "Scenario saved.");
       setName("");
       await loadAll();
     } catch (err: any) {
-      notify("error", err.message);
+      notify("error", `Save failed: ${err.message}`);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -111,7 +160,7 @@ export const ScenarioBuilderPage: React.FC = () => {
       notify("success", `Simulation completed (${run.duration_ms} ms). Opening Cognitive Studio...`);
       navigate("/studio");
     } catch (err: any) {
-      notify("error", err.message);
+      notify("error", `Simulation failed: ${err.message}`);
     } finally {
       setRunningId(null);
     }
@@ -134,7 +183,31 @@ export const ScenarioBuilderPage: React.FC = () => {
           </h1>
           <p className="text-xs text-[#94A3B8] mt-1">{t("sc_subtitle")}</p>
         </div>
+        <button
+          type="button"
+          onClick={loadAll}
+          disabled={loading}
+          className="mt-btn-secondary self-start sm:self-auto"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+          Refresh
+        </button>
       </div>
+
+      {loadError && (
+        <div className="mt-panel p-4 border-[#EF4444]/50 bg-[#EF4444]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5 text-xs text-[#FCA5A5]">
+            <AlertTriangle className="w-4 h-4 text-[#EF4444] shrink-0 mt-0.5" />
+            <div>
+              <div className="font-semibold text-[#F1F5F9]">Unable to load Scenario Builder data</div>
+              <div className="mt-0.5">{loadError}</div>
+            </div>
+          </div>
+          <button type="button" onClick={loadAll} className="mt-btn-secondary border-[#EF4444]/40 text-[#FCA5A5] shrink-0">
+            <RefreshCw className="w-3.5 h-3.5" /> Retry
+          </button>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Scenario Configuration Form */}
@@ -145,13 +218,20 @@ export const ScenarioBuilderPage: React.FC = () => {
               <select
                 value={selectedDomain}
                 onChange={(e) => setSelectedDomain(e.target.value)}
+                disabled={loading || domains.length === 0}
                 className="mt-input text-sm"
               >
-                {domains.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name}
-                  </option>
-                ))}
+                {loading && domains.length === 0 ? (
+                  <option value="">Loading domains...</option>
+                ) : domains.length === 0 ? (
+                  <option value="">No domains loaded</option>
+                ) : (
+                  domains.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name}
+                    </option>
+                  ))
+                )}
               </select>
             </div>
             <div>
@@ -312,8 +392,8 @@ export const ScenarioBuilderPage: React.FC = () => {
             <button type="button" onClick={handleValidate} className="mt-btn-secondary">
               <CheckCircle className="w-4 h-4 text-[#10B981]" /> {t("sc_validate")}
             </button>
-            <button type="submit" className="mt-btn-primary">
-              <Plus className="w-4 h-4" /> {t("sc_save")}
+            <button type="submit" disabled={saving} className="mt-btn-primary">
+              <Plus className="w-4 h-4" /> {saving ? "Saving..." : t("sc_save")}
             </button>
           </div>
         </form>
@@ -322,11 +402,25 @@ export const ScenarioBuilderPage: React.FC = () => {
         <div className="mt-panel p-5 flex flex-col">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-semibold text-[#F1F5F9]">
-              {t("sc_savedList")} ({filteredScenarios.length})
+              {t("sc_savedList")} {loading || loadError ? "" : `(${filteredScenarios.length})`}
             </h2>
           </div>
           <div className="space-y-3 max-h-[560px] overflow-y-auto pe-1 flex-1">
-            {filteredScenarios.length === 0 ? (
+            {loading ? (
+              <div className="space-y-2.5">
+                {Array.from({ length: 3 }).map((_, idx) => (
+                  <div key={idx} className="h-24 rounded-xl bg-[#070B18]/70 border border-[#24324B] animate-pulse" />
+                ))}
+              </div>
+            ) : loadError ? (
+              <div className="text-center py-10 space-y-3">
+                <AlertTriangle className="w-6 h-6 text-[#EF4444] mx-auto" />
+                <div className="text-xs text-[#FCA5A5]">Failed to load saved scenarios.</div>
+                <button type="button" onClick={loadAll} className="mt-btn-secondary">
+                  <RefreshCw className="w-3.5 h-3.5" /> Retry
+                </button>
+              </div>
+            ) : filteredScenarios.length === 0 ? (
               <div className="text-center py-10 text-xs text-[#94A3B8]">
                 No scenarios match your current filter.
               </div>
@@ -359,10 +453,23 @@ export const ScenarioBuilderPage: React.FC = () => {
                       {runningId === sc.id ? t("running") : "Run"}
                     </button>
                     <button
+                      type="button"
+                      onClick={() => openScenario(sc)}
+                      className="p-2 rounded-xl bg-[#101A30] border border-[#24324B] text-[#94A3B8] hover:text-[#22D3EE]"
+                      title="Open in Builder"
+                    >
+                      <FolderOpen className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
                       onClick={async () => {
-                        await api.duplicateScenario(sc.id);
-                        notify("success", "Scenario duplicated");
-                        loadAll();
+                        try {
+                          await api.duplicateScenario(sc.id);
+                          notify("success", "Scenario duplicated");
+                          loadAll();
+                        } catch (err: any) {
+                          notify("error", `Duplicate failed: ${err.message}`);
+                        }
                       }}
                       className="p-2 rounded-xl bg-[#101A30] border border-[#24324B] text-[#94A3B8] hover:text-[#F1F5F9]"
                       title="Duplicate"
@@ -370,10 +477,15 @@ export const ScenarioBuilderPage: React.FC = () => {
                       <Copy className="w-3.5 h-3.5" />
                     </button>
                     <button
+                      type="button"
                       onClick={async () => {
-                        await api.deleteScenario(sc.id);
-                        notify("info", "Scenario deleted");
-                        loadAll();
+                        try {
+                          await api.deleteScenario(sc.id);
+                          notify("info", "Scenario deleted");
+                          loadAll();
+                        } catch (err: any) {
+                          notify("error", `Delete failed: ${err.message}`);
+                        }
                       }}
                       className="p-2 rounded-xl bg-[#101A30] border border-[#24324B] text-[#94A3B8] hover:text-[#EF4444]"
                       title="Delete"

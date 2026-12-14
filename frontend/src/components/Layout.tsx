@@ -80,11 +80,25 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   }, []);
 
   useEffect(() => {
-    api
-      .health()
-      .then((res) => setApiOnline(res?.status === "healthy"))
-      .catch(() => setApiOnline(false));
-  }, []);
+    let active = true;
+    const checkHealth = () => {
+      api
+        .health()
+        .then((res) => {
+          if (!active) return;
+          setApiOnline(res?.status === "healthy" && res?.database === "connected");
+        })
+        .catch(() => {
+          if (active) setApiOnline(false);
+        });
+    };
+    checkHealth();
+    const timer = setInterval(checkHealth, 30000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [location.pathname]);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#070B18] text-[#F1F5F9]">

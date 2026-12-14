@@ -274,7 +274,7 @@ describe("MINDTRACE Studio — All 14 Pages Behavioral Tests", () => {
 
   it("Layout uses top navigation bar without sidebar or fake user profile", async () => {
     mockFetch({
-      "/health": { status: "healthy", app: "MINDTRACE", version: "1.0.0" },
+      "/health": { status: "healthy", database: "connected", app: "MINDTRACE", version: "1.0.0" },
     });
 
     const { container } = wrap(
@@ -287,7 +287,19 @@ describe("MINDTRACE Studio — All 14 Pages Behavioral Tests", () => {
     expect(container.querySelector("header")).not.toBeNull();
     expect(screen.queryByText("Dr. Scholar")).toBeNull();
     expect(screen.getByText("Cognition & Labs")).toBeInTheDocument();
+    expect(await screen.findByText("Live")).toBeInTheDocument();
     fireEvent.click(screen.getByText("Cognition & Labs"));
     expect(await screen.findByText("Memory Explorer")).toBeInTheDocument();
+  });
+
+  it("ScenarioBuilderPage shows retryable error banner instead of empty state when API fails", async () => {
+    mockFetch({
+      "/domains": new Error("Network failure"),
+      "/scenarios": new Error("Network failure"),
+    });
+
+    wrap(<ScenarioBuilderPage />);
+    expect(await screen.findByText("Unable to load Scenario Builder data")).toBeInTheDocument();
+    expect(screen.getByText("Failed to load saved scenarios.")).toBeInTheDocument();
   });
 });
