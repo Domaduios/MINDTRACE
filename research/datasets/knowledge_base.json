@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0.0",
+  "description": "MINDTRACE Reproducible Domain Knowledge Base (Synthetic & Public-Standard Inspired Priors)",
+  "public_references": [
+    {
+      "domain_id": "human_safety",
+      "reference": "OSHA Hazard Communication & Lockout-Tagout Standards (Public Domain US Gov)",
+      "url": "https://www.osha.gov/laws-regs",
+      "license": "Public Domain"
+    },
+    {
+      "domain_id": "cybersecurity",
+      "reference": "MITRE ATT&CK Defensive Triage Concepts (Public Educational Reference)",
+      "url": "https://attack.mitre.org/",
+      "license": "Apache-2.0"
+    },
+    {
+      "domain_id": "education_learning",
+      "reference": "Cognitive Load Theory & Worked-Example Effect (Sweller, 1988; public literature)",
+      "url": "https://en.wikipedia.org/wiki/Cognitive_load",
+      "license": "Public Academic Concept"
+    }
+  ],
+  "semantic_entries": [
+    {
+      "id": "kb_hs_vapor_loto",
+      "domain_id": "human_safety",
+      "title": "Concurrent Chemical Vapor & Electrical Arc Lockout",
+      "tags": ["human_safety", "chemical", "electrical", "hazard"],
+      "importance": 0.92,
+      "rule": "De-energize electrical panels before activating non-sparking exhaust ventilation."
+    },
+    {
+      "id": "kb_edu_worked_example",
+      "domain_id": "education_learning",
+      "title": "Worked-Example Scaffolding for Prerequisite Gaps",
+      "tags": ["education_learning", "pedagogy", "cognitive_load"],
+      "importance": 0.88,
+      "rule": "When prerequisite error rate > 0.50, assign scaffolded worked examples before independent synthesis."
+    },
+    {
+      "id": "kb_cd_minimax_regret",
+      "domain_id": "complex_decision",
+      "title": "Minimax Regret Under Demand & Supply Volatility",
+      "tags": ["complex_decision", "regret", "mcda"],
+      "importance": 0.90,
+      "rule": "Bound worst-case regret when supply-chain reliability < 0.80."
+    },
+    {
+      "id": "kb_sec_backup_fp",
+      "domain_id": "cybersecurity",
+      "title": "Scheduled Maintenance False-Positive Filter",
+      "tags": ["cybersecurity", "identity", "maintenance"],
+      "importance": 0.85,
+      "rule": "Cross-check auth token bursts against scheduled maintenance windows before host isolation."
+    }
+  ]
+}

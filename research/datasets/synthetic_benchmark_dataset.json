@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_type": "synthetic_ground_truth_benchmark",
+  "note": "All scenarios are 100% synthetic and deterministic for reproducible cognitive ablation evaluation.",
+  "scenarios": [
+    {
+      "id": "bench_hs_distractor_8",
+      "domain_id": "human_safety",
+      "ground_truth_critical_ids": ["haz_0", "haz_1", "haz_2", "haz_3"],
+      "ground_truth_distractor_ids": ["dist_0", "dist_1", "dist_2", "dist_3"],
+      "observations": [
+        {"id": "haz_0", "source": "gas_sensor", "label": "Solvent Vapor Spike", "category": "chemical", "value": 420, "severity": 0.92, "urgency": 0.90, "reliability": 0.95},
+        {"id": "haz_1", "source": "arc_monitor", "label": "Arc Fault Warning", "category": "electrical", "value": 1, "severity": 0.88, "urgency": 0.86, "reliability": 0.92},
+        {"id": "haz_2", "source": "thermal_cam", "label": "Battery Rack Overheat", "category": "thermal", "value": 89, "severity": 0.85, "urgency": 0.84, "reliability": 0.94},
+        {"id": "haz_3", "source": "egress_cam", "label": "Blocked Emergency Exit", "category": "egress", "value": 1, "severity": 0.82, "urgency": 0.80, "reliability": 0.96},
+        {"id": "dist_0", "source": "hvac", "label": "Routine Fan Hum", "category": "noise", "value": 1, "severity": 0.10, "urgency": 0.08, "reliability": 0.85},
+        {"id": "dist_1", "source": "door", "label": "Lobby Door Cycle", "category": "noise", "value": 1, "severity": 0.08, "urgency": 0.05, "reliability": 0.90},
+        {"id": "dist_2", "source": "light", "label": "Hallway Dimming", "category": "noise", "value": 1, "severity": 0.12, "urgency": 0.10, "reliability": 0.88},
+        {"id": "dist_3", "source": "badge", "label": "Normal Shift Check-in", "category": "noise", "value": 1, "severity": 0.05, "urgency": 0.05, "reliability": 0.95}
+      ],
+      "goals": [{"id": "G1", "name": "safety", "category": "chemical", "importance": 0.95}],
+      "constraints": {"budget": 0.85, "max_risk": 0.55},
+      "parameters": {"attention_capacity": 4}
+    },
+    {
+      "id": "bench_tight_budget_replan",
+      "domain_id": "human_safety",
+      "expected_replanning_triggered": true,
+      "observations": [
+        {"id": "obs_v", "source": "gas_sensor", "label": "Vapor Leak", "category": "chemical", "value": 390, "severity": 0.86, "urgency": 0.85, "reliability": 0.92}
+      ],
+      "goals": [{"id": "G1", "name": "safety", "category": "chemical", "importance": 0.95}],
+      "constraints": {"budget": 0.05, "max_risk": 0.10},
+      "parameters": {"attention_capacity": 4, "critic_enabled": true}
+    }
+  ]
+}

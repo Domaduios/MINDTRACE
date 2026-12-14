@@ -1,0 +1,44 @@
+{
+  "GET /api/v1/health": {
+    "n": 20,
+    "mean_ms": 1.409,
+    "p95_ms": 2.265,
+    "min_ms": 0.825,
+    "max_ms": 3.764
+  },
+  "GET /api/v1/domains": {
+    "n": 10,
+    "mean_ms": 2.602,
+    "p95_ms": 2.684,
+    "min_ms": 2.413,
+    "max_ms": 3.335
+  },
+  "POST /api/v1/scenarios": {
+    "n": 10,
+    "mean_ms": 4.353,
+    "p95_ms": 4.192,
+    "min_ms": 3.465,
+    "max_ms": 9.19
+  },
+  "POST /api/v1/simulations/run": {
+    "n": 10,
+    "mean_ms": 14.441,
+    "p95_ms": 16.408,
+    "min_ms": 11.994,
+    "max_ms": 19.787
+  },
+  "GET /api/v1/analytics/overview": {
+    "n": 10,
+    "mean_ms": 6.568,
+    "p95_ms": 6.808,
+    "min_ms": 5.531,
+    "max_ms": 12.625
+  },
+  "POST /api/v1/reports/generate": {
+    "n": 10,
+    "mean_ms": 6.791,
+    "p95_ms": 7.169,
+    "min_ms": 5.744,
+    "max_ms": 12.166
+  }
+}
