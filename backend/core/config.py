@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     RATE_LIMIT_REQUESTS_PER_MINUTE: int = 240
     AUTH_RATE_LIMIT_PER_MINUTE: int = 30
     TRUSTED_PROXY_HOSTS: str = "127.0.0.1,::1"
+    REDIS_URL: str = ""
 
     DATABASE_URL: str = "sqlite:///./mindtrace_dev.db"
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"

@@ -8,6 +8,7 @@ from backend.api.deps import (
     get_current_user,
 )
 from backend.cognitive.learning import LearningModule
+from backend.cognitive.llm_adapter import OptionalGeminiAdapter
 from backend.cognitive.state import CognitiveState
 from backend.core.config import get_settings
 from backend.core.exceptions import AuthorizationError, NotFoundError
@@ -360,6 +361,33 @@ def get_simulation_executions(
         }
         for ex in exs
     ]
+
+
+@router.post("/{simulation_id}/explain")
+def explain_simulation(
+    simulation_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    run = db.get(SimulationRun, simulation_id)
+    if not run:
+        raise NotFoundError("SimulationRun", simulation_id)
+    assert_simulation_access(db, run, current_user, write=False)
+    summary = {
+        "simulation_id": run.id,
+        "domain_id": run.domain_id,
+        "selected_decision": run.outcome_summary.get("selected_decision", ""),
+        "expected_utility": run.outcome_summary.get("expected_utility", 0.0),
+        "confidence": run.confidence,
+        "uncertainty": run.uncertainty,
+        "conflicts_count": run.outcome_summary.get("conflicts_count", 0),
+    }
+    explanation = OptionalGeminiAdapter().explain(summary)
+    return {
+        "simulation_id": run.id,
+        "deterministic_metrics": summary,
+        **explanation,
+    }
 
 
 @router.post("/{simulation_id}/feedback")

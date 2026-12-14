@@ -19,11 +19,11 @@ import httpx
 
 
 class OptionalGeminiAdapter:
-    DEFAULT_MODEL = "gemini-2.5-flash"
+    DEFAULT_MODEL = "gemini-3.5-flash-lite"
 
     def __init__(
         self,
-        timeout_seconds: float = 10.0,
+        timeout_seconds: float = 15.0,
         max_retries: int = 2,
         max_calls_per_session: int = 20,
     ) -> None:
@@ -72,9 +72,14 @@ class OptionalGeminiAdapter:
                         "provider": "gemini",
                         "model": self.DEFAULT_MODEL,
                         "used_external_llm": True,
-                        "summary": text,
+                        "summary": text.strip(),
                     }
+                if resp.status_code in (400, 401, 403, 404):
+                    # Invalid key / auth / bad model: fail fast to deterministic fallback
+                    break
+                if resp.status_code in (429, 500, 502, 503, 504) and attempt < self.max_retries:
+                    time.sleep(0.5 * (2 ** attempt))
             except Exception:
                 if attempt < self.max_retries:
-                    time.sleep(0.25 * (attempt + 1))
+                    time.sleep(0.5 * (2 ** attempt))
         return self.deterministic_fallback(state_summary)
