@@ -1,18 +1,10 @@
 from fastapi import APIRouter, Depends, WebSocket, WebSocketDisconnect
 from sqlalchemy.orm import Session
 
-from backend.api.deps import (
-    accessible_scenario_ids,
-    assert_scenario_access,
-    assert_simulation_access,
-    get_current_user,
-)
 from backend.cognitive.learning import LearningModule
 from backend.cognitive.llm_adapter import OptionalGeminiAdapter
 from backend.cognitive.state import CognitiveState
-from backend.core.config import get_settings
-from backend.core.exceptions import AuthorizationError, NotFoundError
-from backend.core.security import decode_access_token
+from backend.core.exceptions import NotFoundError
 from backend.database.models import (
     AgentExecutionRecord,
     AgentMessageRecord,
@@ -23,9 +15,8 @@ from backend.database.models import (
     Scenario,
     SimulationEvent,
     SimulationRun,
-    User,
 )
-from backend.database.session import SessionLocal, get_db
+from backend.database.session import get_db
 from backend.schemas import SimulationStartRequest, WhatIfRequest
 from backend.simulation.engine import SimulationEngine
 
@@ -58,12 +49,8 @@ def list_simulations(
     domain_id: str | None = None,
     limit: int = 50,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
-    sc_ids = accessible_scenario_ids(db, current_user)
-    if not sc_ids:
-        return []
-    q = db.query(SimulationRun).filter(SimulationRun.scenario_id.in_(sc_ids))
+    q = db.query(SimulationRun)
     if domain_id:
         q = q.filter(SimulationRun.domain_id == domain_id)
     runs = q.order_by(SimulationRun.created_at.desc()).limit(limit).all()
@@ -74,12 +61,10 @@ def list_simulations(
 def start_simulation(
     payload: SimulationStartRequest,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     sc = db.get(Scenario, payload.scenario_id)
     if not sc:
         raise NotFoundError("Scenario", payload.scenario_id)
-    assert_scenario_access(sc, current_user, write=False)
     engine = SimulationEngine()
     run = engine.run_scenario(
         db=db,
@@ -95,7 +80,6 @@ def start_simulation(
 def run_what_if(
     payload: WhatIfRequest,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     base_run = db.get(SimulationRun, payload.base_simulation_id)
     if not base_run:
@@ -103,12 +87,11 @@ def run_what_if(
     base_sc = db.get(Scenario, base_run.scenario_id)
     if not base_sc:
         raise NotFoundError("Scenario", base_run.scenario_id)
-    assert_scenario_access(base_sc, current_user, write=False)
 
     # Create modified scenario clone for reproducibility
     mod_sc = Scenario(
         workspace_id=base_sc.workspace_id,
-        created_by=current_user.id,
+        created_by=None,
         domain_id=base_sc.domain_id,
         template_id=base_sc.template_id,
         name=payload.modified_name or f"What-If: {base_sc.name}",
@@ -159,7 +142,6 @@ def compare_simulations(
     run_a: str,
     run_b: str,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     a = db.get(SimulationRun, run_a)
     b = db.get(SimulationRun, run_b)
@@ -167,8 +149,6 @@ def compare_simulations(
         raise NotFoundError("SimulationRun", run_a)
     if not b:
         raise NotFoundError("SimulationRun", run_b)
-    assert_simulation_access(db, a, current_user, write=False)
-    assert_simulation_access(db, b, current_user, write=False)
     return {
         "run_a": _serialize_run(a),
         "run_b": _serialize_run(b),
@@ -192,12 +172,10 @@ def compare_simulations(
 def get_simulation(
     simulation_id: str,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     run = db.get(SimulationRun, simulation_id)
     if not run:
         raise NotFoundError("SimulationRun", simulation_id)
-    assert_simulation_access(db, run, current_user, write=False)
     return {**_serialize_run(run), "final_state": run.final_state}
 
 
@@ -205,7 +183,6 @@ def get_simulation(
 def replay_simulation(
     simulation_id: str,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     run = db.get(SimulationRun, simulation_id)
     if not run:
@@ -213,7 +190,6 @@ def replay_simulation(
     sc = db.get(Scenario, run.scenario_id)
     if not sc:
         raise NotFoundError("Scenario", run.scenario_id)
-    assert_scenario_access(sc, current_user, write=False)
     engine = SimulationEngine()
     replayed = engine.run_scenario(
         db=db,
@@ -229,12 +205,10 @@ def replay_simulation(
 def cancel_simulation(
     simulation_id: str,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     run = db.get(SimulationRun, simulation_id)
     if not run:
         raise NotFoundError("SimulationRun", simulation_id)
-    assert_simulation_access(db, run, current_user, write=True)
     if run.status in ("pending", "running"):
         run.status = "cancelled"
         db.commit()
@@ -245,12 +219,10 @@ def cancel_simulation(
 def get_simulation_events(
     simulation_id: str,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     run = db.get(SimulationRun, simulation_id)
     if not run:
         raise NotFoundError("SimulationRun", simulation_id)
-    assert_simulation_access(db, run, current_user, write=False)
     events = (
         db.query(SimulationEvent)
         .filter(SimulationEvent.simulation_id == simulation_id)
@@ -277,12 +249,10 @@ def get_simulation_events(
 def get_simulation_snapshots(
     simulation_id: str,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     run = db.get(SimulationRun, simulation_id)
     if not run:
         raise NotFoundError("SimulationRun", simulation_id)
-    assert_simulation_access(db, run, current_user, write=False)
     snaps = (
         db.query(CognitiveSnapshot)
         .filter(CognitiveSnapshot.simulation_id == simulation_id)
@@ -305,12 +275,10 @@ def get_simulation_snapshots(
 def get_simulation_messages(
     simulation_id: str,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     run = db.get(SimulationRun, simulation_id)
     if not run:
         raise NotFoundError("SimulationRun", simulation_id)
-    assert_simulation_access(db, run, current_user, write=False)
     msgs = (
         db.query(AgentMessageRecord)
         .filter(AgentMessageRecord.simulation_id == simulation_id)
@@ -335,12 +303,10 @@ def get_simulation_messages(
 def get_simulation_executions(
     simulation_id: str,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     run = db.get(SimulationRun, simulation_id)
     if not run:
         raise NotFoundError("SimulationRun", simulation_id)
-    assert_simulation_access(db, run, current_user, write=False)
     exs = (
         db.query(AgentExecutionRecord)
         .filter(AgentExecutionRecord.simulation_id == simulation_id)
@@ -367,12 +333,10 @@ def get_simulation_executions(
 def explain_simulation(
     simulation_id: str,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     run = db.get(SimulationRun, simulation_id)
     if not run:
         raise NotFoundError("SimulationRun", simulation_id)
-    assert_simulation_access(db, run, current_user, write=False)
     summary = {
         "simulation_id": run.id,
         "domain_id": run.domain_id,
@@ -396,12 +360,10 @@ def submit_feedback(
     outcome_score: float,
     notes: str = "",
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     run = db.get(SimulationRun, simulation_id)
     if not run:
         raise NotFoundError("SimulationRun", simulation_id)
-    assert_simulation_access(db, run, current_user, write=True)
     score = max(0.0, min(1.0, outcome_score))
     cog_state = CognitiveState(**run.final_state) if run.final_state else CognitiveState(
         simulation_id=run.id, scenario_id=run.scenario_id, domain_id=run.domain_id
@@ -428,35 +390,10 @@ def submit_feedback(
 
 @ws_router.websocket("/ws/{simulation_id}")
 async def simulation_ws(websocket: WebSocket, simulation_id: str, db: Session = Depends(get_db)):
-    # Authenticate WebSocket via query ?token=... or Authorization header
-    token = websocket.query_params.get("token")
-    if not token:
-        auth_hdr = websocket.headers.get("authorization", "")
-        if auth_hdr.lower().startswith("bearer "):
-            token = auth_hdr.split(" ", 1)[1].strip()
-
-    user = None
-    if token:
-        payload = decode_access_token(token)
-        if payload and "sub" in payload:
-            user = db.get(User, payload["sub"])
-
-    if not user:
-        if get_settings().is_strict_auth:
-            await websocket.close(code=1008, reason="Authentication required")
-            return
-        user = db.query(User).filter(User.email == "scholar@mindtrace.lab").first()
-
     run = db.get(SimulationRun, simulation_id)
     if not run:
         await websocket.close(code=1008, reason="Simulation not found")
         return
-    if user:
-        try:
-            assert_simulation_access(db, run, user, write=False)
-        except AuthorizationError:
-            await websocket.close(code=1008, reason="Forbidden")
-            return
 
     await websocket.accept()
     try:

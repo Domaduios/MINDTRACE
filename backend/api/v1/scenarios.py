@@ -1,10 +1,8 @@
 from fastapi import APIRouter, Depends
-from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
-from backend.api.deps import get_current_user
-from backend.core.exceptions import AuthorizationError, NotFoundError, ValidationError
-from backend.database.models import Scenario, User
+from backend.core.exceptions import NotFoundError, ValidationError
+from backend.database.models import Scenario
 from backend.database.session import get_db
 from backend.domains.registry import get_domain
 from backend.schemas import ScenarioCreate, ScenarioUpdate
@@ -33,21 +31,12 @@ def _serialize(s: Scenario) -> dict:
     }
 
 
-def _assert_scenario_access(sc: Scenario, user: User, write: bool = False) -> None:
-    if sc.created_by and sc.created_by != user.id:
-        if write or not sc.is_demo:
-            raise AuthorizationError("Not authorized to access or modify another user's scenario.")
-
-
 @router.get("")
 def list_scenarios(
     domain_id: str | None = None,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
-    q = db.query(Scenario).filter(
-        or_(Scenario.created_by == current_user.id, Scenario.is_demo.is_(True), Scenario.created_by.is_(None))
-    )
+    q = db.query(Scenario)
     if domain_id:
         q = q.filter(Scenario.domain_id == domain_id)
     return [_serialize(s) for s in q.order_by(Scenario.created_at.desc()).all()]
@@ -57,7 +46,6 @@ def list_scenarios(
 def create_scenario(
     payload: ScenarioCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     try:
         domain = get_domain(payload.domain_id)
@@ -69,7 +57,7 @@ def create_scenario(
         raise ValidationError("; ".join(errors))
 
     sc = Scenario(
-        created_by=current_user.id,
+        created_by=None,
         domain_id=payload.domain_id,
         template_id=payload.template_id,
         name=payload.name,
@@ -103,12 +91,10 @@ def validate_scenario_payload(payload: ScenarioCreate):
 def get_scenario(
     scenario_id: str,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     sc = db.get(Scenario, scenario_id)
     if not sc:
         raise NotFoundError("Scenario", scenario_id)
-    _assert_scenario_access(sc, current_user, write=False)
     return _serialize(sc)
 
 
@@ -117,12 +103,10 @@ def update_scenario(
     scenario_id: str,
     payload: ScenarioUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     sc = db.get(Scenario, scenario_id)
     if not sc:
         raise NotFoundError("Scenario", scenario_id)
-    _assert_scenario_access(sc, current_user, write=True)
     for field in ["name", "description", "observations", "goals", "constraints", "parameters"]:
         val = getattr(payload, field)
         if val is not None:
@@ -136,15 +120,13 @@ def update_scenario(
 def duplicate_scenario(
     scenario_id: str,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     sc = db.get(Scenario, scenario_id)
     if not sc:
         raise NotFoundError("Scenario", scenario_id)
-    _assert_scenario_access(sc, current_user, write=False)
     copy = Scenario(
         workspace_id=sc.workspace_id,
-        created_by=current_user.id,
+        created_by=None,
         domain_id=sc.domain_id,
         template_id=sc.template_id,
         name=f"{sc.name} (Copy)",
@@ -168,12 +150,10 @@ def duplicate_scenario(
 def delete_scenario(
     scenario_id: str,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     sc = db.get(Scenario, scenario_id)
     if not sc:
         raise NotFoundError("Scenario", scenario_id)
-    _assert_scenario_access(sc, current_user, write=True)
     db.delete(sc)
     db.commit()
     return {"deleted": True, "id": scenario_id}

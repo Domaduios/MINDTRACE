@@ -1,9 +1,8 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from backend.api.deps import accessible_simulation_ids, assert_simulation_access, get_current_user
 from backend.core.exceptions import NotFoundError
-from backend.database.models import DecisionAlternativeRecord, DecisionRecord, SimulationRun, User
+from backend.database.models import DecisionAlternativeRecord, DecisionRecord, SimulationRun
 from backend.database.session import get_db
 
 router = APIRouter(prefix="/decisions", tags=["Decisions"])
@@ -14,19 +13,14 @@ def list_decisions(
     simulation_id: str | None = None,
     limit: int = 50,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     if simulation_id:
         run = db.get(SimulationRun, simulation_id)
         if not run:
             return []
-        assert_simulation_access(db, run, current_user, write=False)
         q = db.query(DecisionRecord).filter(DecisionRecord.simulation_id == simulation_id)
     else:
-        sim_ids = accessible_simulation_ids(db, current_user)
-        if not sim_ids:
-            return []
-        q = db.query(DecisionRecord).filter(DecisionRecord.simulation_id.in_(sim_ids))
+        q = db.query(DecisionRecord)
     decisions = q.order_by(DecisionRecord.created_at.desc()).limit(limit).all()
     results = []
     for d in decisions:
@@ -68,14 +62,10 @@ def list_decisions(
 def get_decision(
     decision_id: str,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     d = db.get(DecisionRecord, decision_id)
     if not d:
         raise NotFoundError("Decision", decision_id)
-    run = db.get(SimulationRun, d.simulation_id)
-    if run:
-        assert_simulation_access(db, run, current_user, write=False)
     alts = (
         db.query(DecisionAlternativeRecord)
         .filter(DecisionAlternativeRecord.decision_id == d.id)

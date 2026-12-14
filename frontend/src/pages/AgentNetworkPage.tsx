@@ -59,26 +59,28 @@ export const AgentNetworkPage: React.FC = () => {
 
     const n: Node[] = agents.map((ag) => {
       const color = AGENT_COLORS[ag.agent_type] || "#3B82F6";
+      const isSelected = selectedAgent?.id === ag.id;
       return {
         id: ag.id,
         position: positions[ag.id] || { x: 100, y: 100 },
         data: {
           label: (
-            <div>
-              <div className="text-[10px] uppercase tracking-wider" style={{ color }}>
+            <div className="text-start">
+              <div className="text-[10px] uppercase tracking-wider font-semibold" style={{ color }}>
                 {ag.agent_type}
               </div>
               <div className="text-xs font-bold text-[#F1F5F9]">{ag.name}</div>
-              <div className="text-[10px] text-[#94A3B8]">Runs: {ag.executions_count}</div>
+              <div className="text-[10px] text-[#94A3B8] tabular-nums">Runs: {ag.executions_count}</div>
             </div>
           ),
         },
         style: {
-          background: "#101A30",
+          background: isSelected ? "#15213A" : "#0B1224",
           border: `1.5px solid ${color}`,
-          borderRadius: 10,
+          borderRadius: 12,
           padding: 10,
-          width: 175,
+          width: 185,
+          boxShadow: isSelected ? `0 0 18px ${color}33` : "none",
         },
       };
     });
@@ -100,22 +102,23 @@ export const AgentNetworkPage: React.FC = () => {
       source: s,
       target: t,
       animated: true,
-      style: { stroke: "#3B82F6" },
+      style: { stroke: "#3B82F6", strokeWidth: 1.5 },
     }));
 
     return { nodes: n, edges: e };
-  }, [agents]);
+  }, [agents, selectedAgent]);
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-[#F1F5F9]">{t("agents_title")}</h1>
-        <p className="text-xs text-[#94A3B8]">
-          {t("agents_subtitle")}
-        </p>
+        <h1 className="text-2xl font-bold text-[#F1F5F9] flex items-center gap-2.5">
+          <Network className="w-5 h-5 text-[#22D3EE]" />
+          {t("agents_title")}
+        </h1>
+        <p className="text-xs text-[#94A3B8] mt-1">{t("agents_subtitle")}</p>
       </div>
 
-      <div className="mt-panel p-3 h-[380px]">
+      <div className="mt-panel p-3 h-[390px]">
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -131,25 +134,26 @@ export const AgentNetworkPage: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Selected Agent Details */}
-        <div className="mt-panel p-5 space-y-3">
+        <div className="mt-panel p-5 space-y-4">
           <div className="flex items-center gap-2 text-sm font-semibold text-[#F1F5F9]">
             <Network className="w-4 h-4 text-[#22D3EE]" />
             {t("agents_spec")}
           </div>
           {selectedAgent ? (
-            <div className="space-y-2 text-xs">
-              <div className="text-base font-bold text-[#F1F5F9]">{selectedAgent.name}</div>
-              <div className="text-[#22D3EE]">{selectedAgent.role}</div>
-              <p className="text-[#94A3B8]">{selectedAgent.description}</p>
-              <div className="pt-2 grid grid-cols-2 gap-2">
-                <div className="p-2 rounded bg-[#0B1224]">
-                  <div className="text-[#94A3B8]">Version</div>
-                  <div className="font-mono">v{selectedAgent.version}</div>
+            <div className="space-y-3 text-xs">
+              <div>
+                <div className="text-base font-bold text-[#F1F5F9]">{selectedAgent.name}</div>
+                <div className="text-[#22D3EE] font-medium mt-0.5">{selectedAgent.role}</div>
+              </div>
+              <p className="text-[#94A3B8] leading-relaxed">{selectedAgent.description}</p>
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="p-3 rounded-xl bg-[#070B18]/80 border border-[#24324B]">
+                  <div className="text-[#94A3B8] text-[10px]">Version</div>
+                  <div className="font-mono font-semibold mt-0.5">v{selectedAgent.version}</div>
                 </div>
-                <div className="p-2 rounded bg-[#0B1224]">
-                  <div className="text-[#94A3B8]">Executions</div>
-                  <div className="font-mono">{selectedAgent.executions_count}</div>
+                <div className="p-3 rounded-xl bg-[#070B18]/80 border border-[#24324B]">
+                  <div className="text-[#94A3B8] text-[10px]">Executions</div>
+                  <div className="font-mono font-semibold mt-0.5 tabular-nums">{selectedAgent.executions_count}</div>
                 </div>
               </div>
             </div>
@@ -158,7 +162,6 @@ export const AgentNetworkPage: React.FC = () => {
           )}
         </div>
 
-        {/* Typed Message History */}
         <div className="mt-panel p-5 lg:col-span-2 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm font-semibold text-[#F1F5F9]">
@@ -167,34 +170,32 @@ export const AgentNetworkPage: React.FC = () => {
             </div>
           </div>
           {messages.length === 0 ? (
-            <div className="text-xs text-[#94A3B8] py-6 text-center">
-              {t("agents_noMessages")}
-            </div>
+            <div className="text-xs text-[#94A3B8] py-10 text-center">{t("agents_noMessages")}</div>
           ) : (
-            <div className="space-y-2 max-h-72 overflow-y-auto pe-1">
+            <div className="space-y-2.5 max-h-72 overflow-y-auto pe-1">
               {messages.map((m) => (
                 <div
                   key={m.id}
-                  className="p-3 rounded-lg bg-[#0B1224] border border-[#24324B] flex items-start justify-between gap-3 text-xs"
+                  className="p-3.5 rounded-xl bg-[#070B18]/80 border border-[#24324B] flex items-start justify-between gap-3 text-xs"
                 >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
+                  <div className="space-y-1.5 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold text-[#22D3EE]">{m.sender}</span>
-                      <span className="text-[#94A3B8]">→</span>
+                      <span className="text-[#64748B]">→</span>
                       <span className="font-semibold text-[#C084FC]">{m.recipient}</span>
                       <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-medium ${
+                        className={`px-2 py-0.5 rounded-md text-[10px] font-semibold ${
                           m.message_type === "Conflict"
-                            ? "bg-[#EF4444]/15 text-[#EF4444]"
+                            ? "bg-[#EF4444]/15 text-[#EF4444] border border-[#EF4444]/30"
                             : m.message_type === "Critique"
-                            ? "bg-[#F59E0B]/15 text-[#F59E0B]"
-                            : "bg-[#3B82F6]/15 text-[#3B82F6]"
+                            ? "bg-[#F59E0B]/15 text-[#F59E0B] border border-[#F59E0B]/30"
+                            : "bg-[#3B82F6]/15 text-[#3B82F6] border border-[#3B82F6]/30"
                         }`}
                       >
                         {m.message_type}
                       </span>
                     </div>
-                    <div className="text-[11px] text-[#94A3B8] font-mono">
+                    <div className="text-[11px] text-[#94A3B8] font-mono break-all">
                       {JSON.stringify(m.payload)}
                     </div>
                   </div>

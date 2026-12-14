@@ -45,30 +45,16 @@ def test_critic_conflict_and_replanning_under_tight_budget():
     assert "critic_recheck" in stages
 
 
-def test_multi_user_isolation_and_auth(client):
-    # Register User A
-    r_a = client.post(
-        "/api/v1/auth/register",
-        json={"email": "alice@mindtrace.lab", "full_name": "Alice", "password": "strong-password-a"},
-    )
-    assert r_a.status_code == 200
-    token_a = r_a.json()["access_token"]
+def test_public_scenario_crud_and_validation(client):
+    # Public research mode: no fake auth routes
+    assert client.post("/api/v1/auth/demo-login").status_code == 404
 
-    # Register User B
-    r_b = client.post(
-        "/api/v1/auth/register",
-        json={"email": "bob@mindtrace.lab", "full_name": "Bob", "password": "strong-password-b"},
-    )
-    assert r_b.status_code == 200
-    token_b = r_b.json()["access_token"]
-
-    # User A creates a private scenario
+    # Create scenario directly
     sc_res = client.post(
         "/api/v1/scenarios",
-        headers={"Authorization": f"Bearer {token_a}"},
         json={
             "domain_id": "human_safety",
-            "name": "Alice Private Scenario",
+            "name": "Public Safety Scenario",
             "observations": [
                 {"id": "o1", "label": "Vapor", "category": "chemical", "value": 100, "severity": 0.7, "urgency": 0.7, "reliability": 0.9}
             ],
@@ -79,18 +65,12 @@ def test_multi_user_isolation_and_auth(client):
     assert sc_res.status_code == 200
     sc_id = sc_res.json()["id"]
 
-    # User B cannot read, update, or delete Alice's private scenario
-    assert client.get(f"/api/v1/scenarios/{sc_id}", headers={"Authorization": f"Bearer {token_b}"}).status_code == 403
-    assert client.patch(
-        f"/api/v1/scenarios/{sc_id}",
-        headers={"Authorization": f"Bearer {token_b}"},
-        json={"name": "Hijacked"},
-    ).status_code == 403
-    assert client.delete(f"/api/v1/scenarios/{sc_id}", headers={"Authorization": f"Bearer {token_b}"}).status_code == 403
-
-    # User A can read and delete it
-    assert client.get(f"/api/v1/scenarios/{sc_id}", headers={"Authorization": f"Bearer {token_a}"}).status_code == 200
-    assert client.delete(f"/api/v1/scenarios/{sc_id}", headers={"Authorization": f"Bearer {token_a}"}).status_code == 200
+    # Read, update, and delete cleanly
+    assert client.get(f"/api/v1/scenarios/{sc_id}").status_code == 200
+    assert client.patch(f"/api/v1/scenarios/{sc_id}", json={"name": "Updated Safety Scenario"}).status_code == 200
+    assert client.get(f"/api/v1/scenarios/{sc_id}").json()["name"] == "Updated Safety Scenario"
+    assert client.delete(f"/api/v1/scenarios/{sc_id}").status_code == 200
+    assert client.get(f"/api/v1/scenarios/{sc_id}").status_code == 404
 
 
 def test_closed_loop_feedback_and_compare_runs(client):

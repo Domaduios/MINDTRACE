@@ -1,71 +1,73 @@
-from datetime import datetime, timedelta, timezone
+import csv
+import io
 import os
 import subprocess
 import sys
 
-from backend.core.config import get_settings
-from backend.core.security import create_access_token
 from backend.orchestration.coordinator import CognitiveOrchestrator
 
 
-def test_cross_user_idor_blocked_across_simulations_experiments_reports(client):
-    tok_a = client.post(
-        "/api/v1/auth/register",
-        json={"email": "idor_a@mindtrace.lab", "full_name": "User A", "password": "password-a-123"},
-    ).json()["access_token"]
-    tok_b = client.post(
-        "/api/v1/auth/register",
-        json={"email": "idor_b@mindtrace.lab", "full_name": "User B", "password": "password-b-123"},
-    ).json()["access_token"]
-
+def test_csv_export_utf8_bom_arabic_english_and_escaping(client):
     sc_id = client.post(
         "/api/v1/scenarios",
-        headers={"Authorization": f"Bearer {tok_a}"},
         json={
             "domain_id": "human_safety",
-            "name": "User A Private Safety",
-            "observations": [{"id": "o1", "label": "Vapor", "category": "chemical", "value": 300, "severity": 0.8, "urgency": 0.8, "reliability": 0.9}],
+            "name": "تقييم مخاطر السلامة, High-Risk \"Lab\"",
+            "observations": [
+                {"id": "o1", "label": "تسرب بخار, Level 2", "category": "chemical", "value": 300, "severity": 0.85, "urgency": 0.85, "reliability": 0.92}
+            ],
             "goals": [{"id": "G1", "name": "Safety", "importance": 0.9}],
             "constraints": {"budget": 0.85},
         },
     ).json()["id"]
 
-    sim_id = client.post(
-        "/api/v1/simulations/run",
-        headers={"Authorization": f"Bearer {tok_a}"},
-        json={"scenario_id": sc_id, "random_seed": 42},
-    ).json()["id"]
+    sim_id = client.post("/api/v1/simulations/run", json={"scenario_id": sc_id, "random_seed": 42}).json()["id"]
 
-    # User B must be blocked (403) on all User A simulation/experiment/report endpoints
-    hdr_b = {"Authorization": f"Bearer {tok_b}"}
-    assert client.post("/api/v1/simulations/run", headers=hdr_b, json={"scenario_id": sc_id}).status_code == 403
-    assert client.get(f"/api/v1/simulations/{sim_id}", headers=hdr_b).status_code == 403
-    assert client.get(f"/api/v1/simulations/{sim_id}/events", headers=hdr_b).status_code == 403
-    assert client.post(f"/api/v1/simulations/{sim_id}/replay", headers=hdr_b).status_code == 403
-    assert client.post("/api/v1/simulations/what-if", headers=hdr_b, json={"base_simulation_id": sim_id}).status_code == 403
-    assert client.get(f"/api/v1/simulations/compare?run_a={sim_id}&run_b={sim_id}", headers=hdr_b).status_code == 403
-    assert client.post(
-        "/api/v1/experiments",
-        headers=hdr_b,
-        json={"name": "Stolen", "domain_id": "human_safety", "scenario_id": sc_id, "ablation_type": "baseline_vs_core"},
-    ).status_code == 403
-    assert client.post(
+    # Generate single-simulation trace CSV with Arabic + commas + quotes in title
+    rep = client.post(
         "/api/v1/reports/generate",
-        headers=hdr_b,
-        json={"report_type": "cognitive_trace", "title": "Stolen", "format": "csv", "simulation_id": sim_id},
-    ).status_code == 403
+        json={
+            "report_type": "cognitive_trace",
+            "title": "تقرير محاكاة, \"MINDTRACE\"\nTrace",
+            "format": "csv",
+            "simulation_id": sim_id,
+        },
+    ).json()
+    dl = client.get(f"/api/v1/reports/{rep['id']}/download")
+    assert dl.status_code == 200
+    assert dl.headers["content-type"].startswith("text/csv")
+    assert dl.content.startswith(b"\xef\xbb\xbf")
+
+    rows = list(csv.DictReader(io.StringIO(dl.content.decode("utf-8-sig"))))
+    assert len(rows) >= 5
+    assert rows[0]["Record Type"] == "simulation_summary"
+    assert rows[0]["Simulation ID"] == sim_id
+    assert "تقرير محاكاة" in rows[0]["Rationale / Notes"]
+    # Every row must have uniform columns with no broken splits
+    assert all(len(r) == 13 and None not in r for r in rows)
+
+    # Also test platform-wide summary CSV
+    rep_all = client.post(
+        "/api/v1/reports/generate",
+        json={"report_type": "platform_summary", "title": "All Runs", "format": "csv"},
+    ).json()
+    dl_all = client.get(f"/api/v1/reports/{rep_all['id']}/download")
+    assert dl_all.content.startswith(b"\xef\xbb\xbf")
+    rows_all = list(csv.DictReader(io.StringIO(dl_all.content.decode("utf-8-sig"))))
+    assert len(rows_all) >= 1
+    assert "Simulation ID" in rows_all[0] and "Expected Utility" in rows_all[0]
 
 
-def test_expired_jwt_rejected_in_strict_mode(client, monkeypatch):
-    monkeypatch.setenv("AUTH_MODE", "strict")
-    get_settings.cache_clear()
-    try:
-        expired = create_access_token("some-user-id", expires_delta=timedelta(minutes=-5))
-        res = client.get("/api/v1/scenarios", headers={"Authorization": f"Bearer {expired}"})
-        assert res.status_code == 401
-    finally:
-        monkeypatch.delenv("AUTH_MODE", raising=False)
-        get_settings.cache_clear()
+def test_input_validation_rejects_malformed_payloads(client):
+    # Unknown domain returns structured 404
+    res = client.post(
+        "/api/v1/scenarios",
+        json={"domain_id": "nonexistent_domain", "name": "Bad", "observations": []},
+    )
+    assert res.status_code == 404
+
+    # Missing required scenario_id returns 422
+    assert client.post("/api/v1/simulations/run", json={}).status_code == 422
 
 
 def test_attention_ground_truth_distractor_precision():

@@ -1,7 +1,7 @@
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from backend.agents.registry import get_all_agents
-from backend.core.security import hash_password
 from backend.database.models import (
     AgentRecord,
     CognitiveModuleRecord,
@@ -9,8 +9,6 @@ from backend.database.models import (
     ModelRegistryRecord,
     Scenario,
     ScenarioTemplate,
-    User,
-    Workspace,
 )
 from backend.domains.registry import get_all_domains, get_all_templates
 
@@ -135,6 +133,20 @@ MODEL_REGISTRY_SEED = [
 
 
 def seed_database(db: Session) -> None:
+    if (
+        db.query(DomainRecord).count() >= 10
+        and db.query(AgentRecord).count() >= 10
+        and db.query(CognitiveModuleRecord).count() >= 9
+    ):
+        return
+
+    try:
+        _seed_database_inner(db)
+    except IntegrityError:
+        db.rollback()
+
+
+def _seed_database_inner(db: Session) -> None:
     # 1. Seed Domains
     for d in get_all_domains():
         if not db.get(DomainRecord, d.domain_id):
@@ -187,54 +199,33 @@ def seed_database(db: Session) -> None:
         if not db.get(ModelRegistryRecord, mr["id"]):
             db.add(ModelRegistryRecord(**mr))
 
-    # 6. Seed Demo User & Workspace & 3 Initial Demo Scenarios (if no users exist)
-    demo_user = db.query(User).filter(User.email == "scholar@mindtrace.lab").first()
-    if not demo_user:
-        demo_user = User(
-            email="scholar@mindtrace.lab",
-            full_name="Dr. Scholar",
-            hashed_password=hash_password("mindtrace-demo"),
-            role="lead_researcher",
-            preferences={"language": "en", "theme": "dark"},
-        )
-        db.add(demo_user)
-        db.flush()
-
-        ws = Workspace(
-            name="Primary Cognitive Lab",
-            description="Default workspace for computational cognitive simulations.",
-            owner_id=demo_user.id,
-        )
-        db.add(ws)
-        db.flush()
-
-        # Seed 3 initial demonstration scenarios for the 3 primary domains
-        if db.query(Scenario).count() == 0:
-            demo_template_ids = [
-                "hs_workplace_multi_hazard",
-                "edu_adaptive_calculus",
-                "cd_grid_modernization",
-            ]
-            for tpl_id in demo_template_ids:
-                tpl = db.get(ScenarioTemplate, tpl_id)
-                if tpl:
-                    db.add(
-                        Scenario(
-                            workspace_id=ws.id,
-                            created_by=demo_user.id,
-                            domain_id=tpl.domain_id,
-                            template_id=tpl.id,
-                            name=f"[Demo] {tpl.name}",
-                            description=tpl.description,
-                            observations=tpl.payload.get("observations", []),
-                            goals=tpl.payload.get("goals", []),
-                            constraints=tpl.payload.get("constraints", {}),
-                            parameters=tpl.payload.get("parameters", {}),
-                            enabled_modules=[m["id"] for m in COGNITIVE_MODULES_SEED],
-                            enabled_agents=[a.agent_id for a in get_all_agents()],
-                            memory_policy={"working_capacity": 7, "allow_episodic": True},
-                            is_demo=True,
-                        )
+    # 6. Seed 3 initial demonstration scenarios for the 3 primary domains (no fake user accounts)
+    if db.query(Scenario).count() == 0:
+        demo_template_ids = [
+            "hs_workplace_multi_hazard",
+            "edu_adaptive_calculus",
+            "cd_grid_modernization",
+        ]
+        for tpl_id in demo_template_ids:
+            tpl = db.get(ScenarioTemplate, tpl_id)
+            if tpl:
+                db.add(
+                    Scenario(
+                        workspace_id=None,
+                        created_by=None,
+                        domain_id=tpl.domain_id,
+                        template_id=tpl.id,
+                        name=f"[Demo] {tpl.name}",
+                        description=tpl.description,
+                        observations=tpl.payload.get("observations", []),
+                        goals=tpl.payload.get("goals", []),
+                        constraints=tpl.payload.get("constraints", {}),
+                        parameters=tpl.payload.get("parameters", {}),
+                        enabled_modules=[m["id"] for m in COGNITIVE_MODULES_SEED],
+                        enabled_agents=[a.agent_id for a in get_all_agents()],
+                        memory_policy={"working_capacity": 7, "allow_episodic": True},
+                        is_demo=True,
                     )
+                )
 
     db.commit()

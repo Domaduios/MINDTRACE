@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 580" width="1100" height="580">
+  <rect width="1100" height="580" rx="14" fill="#070B18"/>
+  <rect x="1" y="1" width="1098" height="578" rx="13" fill="none" stroke="#24324B" stroke-width="2"/>
+  <text x="550" y="36" text-anchor="middle" fill="#F1F5F9" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700">
+    MINDTRACE — PostgreSQL Database Schema &amp; Entity Relationships
+  </text>
+
+  <!-- scenarios -->
+  <g transform="translate(40,70)">
+    <rect width="230" height="130" rx="10" fill="#101A30" stroke="#22D3EE" stroke-width="1.5"/>
+    <rect width="230" height="28" rx="10" fill="#15213A"/>
+    <text x="115" y="19" text-anchor="middle" fill="#22D3EE" font-family="Inter, Arial" font-size="13" font-weight="700">scenarios</text>
+    <text x="12" y="48" fill="#F1F5F9" font-family="Consolas, monospace" font-size="11">PK id : UUID / String</text>
+    <text x="12" y="66" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">FK domain_id : String</text>
+    <text x="12" y="84" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">observations, goals : JSON</text>
+    <text x="12" y="102" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">constraints, parameters : JSON</text>
+    <text x="12" y="120" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">enabled_modules, is_demo</text>
+  </g>
+
+  <!-- simulation_runs -->
+  <g transform="translate(380,70)">
+    <rect width="270" height="145" rx="10" fill="#101A30" stroke="#3B82F6" stroke-width="2"/>
+    <rect width="270" height="28" rx="10" fill="#15213A"/>
+    <text x="135" y="19" text-anchor="middle" fill="#60A5FA" font-family="Inter, Arial" font-size="13" font-weight="700">simulation_runs</text>
+    <text x="12" y="48" fill="#F1F5F9" font-family="Consolas, monospace" font-size="11">PK id : UUID / String</text>
+    <text x="12" y="66" fill="#22D3EE" font-family="Consolas, monospace" font-size="11">FK scenario_id -&gt; scenarios.id</text>
+    <text x="12" y="84" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">domain_id, random_seed, status</text>
+    <text x="12" y="102" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">confidence, uncertainty, duration_ms</text>
+    <text x="12" y="120" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">outcome_summary : JSON</text>
+    <text x="12" y="138" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">final_state : JSON</text>
+  </g>
+
+  <!-- experiment_configs & runs -->
+  <g transform="translate(760,70)">
+    <rect width="290" height="130" rx="10" fill="#101A30" stroke="#8B5CF6" stroke-width="1.5"/>
+    <rect width="290" height="28" rx="10" fill="#15213A"/>
+    <text x="145" y="19" text-anchor="middle" fill="#C084FC" font-family="Inter, Arial" font-size="13" font-weight="700">experiment_configs / runs</text>
+    <text x="12" y="48" fill="#F1F5F9" font-family="Consolas, monospace" font-size="11">PK id : UUID / String</text>
+    <text x="12" y="66" fill="#22D3EE" font-family="Consolas, monospace" font-size="11">FK scenario_id -&gt; scenarios.id</text>
+    <text x="12" y="84" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">ablation_type, repetitions, base_seed</text>
+    <text x="12" y="102" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">variants, results_summary : JSON</text>
+    <text x="12" y="120" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">reproducibility_metadata : JSON</text>
+  </g>
+
+  <!-- simulation_events -->
+  <g transform="translate(40,260)">
+    <rect width="230" height="115" rx="10" fill="#101A30" stroke="#24324B" stroke-width="1.5"/>
+    <rect width="230" height="28" rx="10" fill="#15213A"/>
+    <text x="115" y="19" text-anchor="middle" fill="#22D3EE" font-family="Inter, Arial" font-size="13" font-weight="700">simulation_events</text>
+    <text x="12" y="48" fill="#F1F5F9" font-family="Consolas, monospace" font-size="11">PK id : UUID / String</text>
+    <text x="12" y="66" fill="#60A5FA" font-family="Consolas, monospace" font-size="11">FK simulation_id</text>
+    <text x="12" y="84" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">sequence, stage, actor</text>
+    <text x="12" y="102" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">duration_ms, payload : JSON</text>
+  </g>
+
+  <!-- cognitive_snapshots -->
+  <g transform="translate(300,260)">
+    <rect width="230" height="115" rx="10" fill="#101A30" stroke="#24324B" stroke-width="1.5"/>
+    <rect width="230" height="28" rx="10" fill="#15213A"/>
+    <text x="115" y="19" text-anchor="middle" fill="#22D3EE" font-family="Inter, Arial" font-size="13" font-weight="700">cognitive_snapshots</text>
+    <text x="12" y="48" fill="#F1F5F9" font-family="Consolas, monospace" font-size="11">PK id : UUID / String</text>
+    <text x="12" y="66" fill="#60A5FA" font-family="Consolas, monospace" font-size="11">FK simulation_id</text>
+    <text x="12" y="84" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">version : Integer, stage</text>
+    <text x="12" y="102" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">state_data : JSON</text>
+  </g>
+
+  <!-- agent_messages & executions -->
+  <g transform="translate(560,260)">
+    <rect width="240" height="115" rx="10" fill="#101A30" stroke="#24324B" stroke-width="1.5"/>
+    <rect width="240" height="28" rx="10" fill="#15213A"/>
+    <text x="120" y="19" text-anchor="middle" fill="#C084FC" font-family="Inter, Arial" font-size="13" font-weight="700">agent_messages / executions</text>
+    <text x="12" y="48" fill="#F1F5F9" font-family="Consolas, monospace" font-size="11">PK id : UUID / String</text>
+    <text x="12" y="66" fill="#60A5FA" font-family="Consolas, monospace" font-size="11">FK simulation_id, agent_id</text>
+    <text x="12" y="84" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">sender, recipient, message_type</text>
+    <text x="12" y="102" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">payload, duration_ms, confidence</text>
+  </g>
+
+  <!-- decisions & alternatives -->
+  <g transform="translate(830,260)">
+    <rect width="230" height="115" rx="10" fill="#101A30" stroke="#10B981" stroke-width="1.5"/>
+    <rect width="230" height="28" rx="10" fill="#15213A"/>
+    <text x="115" y="19" text-anchor="middle" fill="#10B981" font-family="Inter, Arial" font-size="13" font-weight="700">decisions / alternatives</text>
+    <text x="12" y="48" fill="#F1F5F9" font-family="Consolas, monospace" font-size="11">PK id : UUID / String</text>
+    <text x="12" y="66" fill="#60A5FA" font-family="Consolas, monospace" font-size="11">FK simulation_id, decision_id</text>
+    <text x="12" y="84" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">selected_name, expected_utility</text>
+    <text x="12" y="102" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">risk_score, regret_score, weights</text>
+  </g>
+
+  <!-- memory_items & associations -->
+  <g transform="translate(150,425)">
+    <rect width="280" height="115" rx="10" fill="#101A30" stroke="#8B5CF6" stroke-width="1.5"/>
+    <rect width="280" height="28" rx="10" fill="#15213A"/>
+    <text x="140" y="19" text-anchor="middle" fill="#C084FC" font-family="Inter, Arial" font-size="13" font-weight="700">memory_items &amp; associations</text>
+    <text x="12" y="48" fill="#F1F5F9" font-family="Consolas, monospace" font-size="11">PK id : UUID / String</text>
+    <text x="12" y="66" fill="#60A5FA" font-family="Consolas, monospace" font-size="11">FK simulation_id (nullable)</text>
+    <text x="12" y="84" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">memory_type (5 stores), tags : JSON</text>
+    <text x="12" y="102" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">importance, retrieval_score, provenance</text>
+  </g>
+
+  <!-- report_exports & evaluations -->
+  <g transform="translate(490,425)">
+    <rect width="260" height="115" rx="10" fill="#101A30" stroke="#F59E0B" stroke-width="1.5"/>
+    <rect width="260" height="28" rx="10" fill="#15213A"/>
+    <text x="130" y="19" text-anchor="middle" fill="#F59E0B" font-family="Inter, Arial" font-size="13" font-weight="700">report_exports / evaluations</text>
+    <text x="12" y="48" fill="#F1F5F9" font-family="Consolas, monospace" font-size="11">PK id : UUID / String</text>
+    <text x="12" y="66" fill="#60A5FA" font-family="Consolas, monospace" font-size="11">FK simulation_id</text>
+    <text x="12" y="84" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">report_type, format (csv|json)</text>
+    <text x="12" y="102" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">metrics : JSON, content : Text</text>
+  </g>
+
+  <!-- domains / agents / cognitive_modules -->
+  <g transform="translate(800,425)">
+    <rect width="260" height="115" rx="10" fill="#101A30" stroke="#24324B" stroke-width="1.5"/>
+    <rect width="260" height="28" rx="10" fill="#15213A"/>
+    <text x="130" y="19" text-anchor="middle" fill="#94A3B8" font-family="Inter, Arial" font-size="13" font-weight="700">Catalogs &amp; Registries</text>
+    <text x="12" y="52" fill="#22D3EE" font-family="Consolas, monospace" font-size="11">• domains &amp; scenario_templates</text>
+    <text x="12" y="72" fill="#60A5FA" font-family="Consolas, monospace" font-size="11">• agents &amp; cognitive_modules</text>
+    <text x="12" y="92" fill="#C084FC" font-family="Consolas, monospace" font-size="11">• model_registry &amp; feedback_records</text>
+    <text x="12" y="110" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">• audit_logs</text>
+  </g>
+
+  <!-- Relationship Lines -->
+  <g stroke="#3B82F6" stroke-width="1.5" fill="none" stroke-opacity="0.7">
+    <line x1="270" y1="135" x2="380" y2="135"/>
+    <line x1="515" y1="215" x2="155" y2="260"/>
+    <line x1="515" y1="215" x2="415" y2="260"/>
+    <line x1="515" y1="215" x2="680" y2="260"/>
+    <line x1="515" y1="215" x2="945" y2="260"/>
+    <line x1="515" y1="215" x2="290" y2="425"/>
+    <line x1="515" y1="215" x2="620" y2="425"/>
+  </g>
+</svg>

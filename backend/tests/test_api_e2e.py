@@ -68,7 +68,7 @@ def test_e2e_scenario_simulation_whatif_experiment_report(client):
     assert r.status_code == 200
     assert len(r.json()["run"]["results_summary"]["variants"]) == 2
 
-    # 8. Generate & download CSV report
+    # 8. Generate & download CSV report (UTF-8 BOM + clean academic columns)
     r = client.post(
         "/api/v1/reports/generate",
         json={"report_type": "cognitive_trace", "title": "E2E Trace", "format": "csv", "simulation_id": sim_id},
@@ -77,4 +77,8 @@ def test_e2e_scenario_simulation_whatif_experiment_report(client):
     rep_id = r.json()["id"]
     dl = client.get(f"/api/v1/reports/{rep_id}/download")
     assert dl.status_code == 200
-    assert "sequence,stage,actor,duration_ms" in dl.text
+    assert dl.content.startswith(b"\xef\xbb\xbf")
+    text = dl.content.decode("utf-8-sig")
+    assert "Record Type,Simulation ID,Domain,Sequence,Cognitive Stage,Actor / Agent" in text
+    assert "simulation_summary" in text
+    assert "cognitive_stage" in text

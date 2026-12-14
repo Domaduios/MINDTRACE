@@ -2,18 +2,15 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from backend.api.deps import accessible_scenario_ids, accessible_simulation_ids, get_current_user
 from backend.database.models import (
     AgentExecutionRecord,
     AgentRecord,
     CognitiveModuleRecord,
     DomainRecord,
     EvaluationRecord,
-    ExperimentConfigRecord,
     ExperimentRunRecord,
     Scenario,
     SimulationRun,
-    User,
 )
 from backend.database.session import get_db
 
@@ -21,40 +18,25 @@ router = APIRouter(prefix="/analytics", tags=["Analytics"])
 
 
 @router.get("/overview")
-def get_overview(
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    sc_ids = accessible_scenario_ids(db, current_user)
-    sim_q = db.query(SimulationRun).filter(SimulationRun.scenario_id.in_(sc_ids)) if sc_ids else db.query(SimulationRun).filter(False)
+def get_overview(db: Session = Depends(get_db)):
+    sim_q = db.query(SimulationRun)
     total_sims = sim_q.count()
     active_sims = sim_q.filter(SimulationRun.status == "running").count()
     completed_sims = sim_q.filter(SimulationRun.status == "completed").count()
-    total_scenarios = len(sc_ids)
+    total_scenarios = db.query(Scenario).count()
     registered_agents = db.query(AgentRecord).count()
     available_domains = db.query(DomainRecord).count()
-    total_experiments = (
-        db.query(ExperimentRunRecord)
-        .join(ExperimentConfigRecord, ExperimentRunRecord.experiment_config_id == ExperimentConfigRecord.id)
-        .filter(ExperimentConfigRecord.scenario_id.in_(sc_ids))
-        .count()
-        if sc_ids
-        else 0
-    )
+    total_experiments = db.query(ExperimentRunRecord).count()
 
     avg_duration = (
         db.query(func.avg(SimulationRun.duration_ms))
-        .filter(SimulationRun.scenario_id.in_(sc_ids), SimulationRun.status == "completed")
+        .filter(SimulationRun.status == "completed")
         .scalar()
-        if sc_ids
-        else 0.0
     ) or 0.0
     avg_confidence = (
         db.query(func.avg(SimulationRun.confidence))
-        .filter(SimulationRun.scenario_id.in_(sc_ids), SimulationRun.status == "completed")
+        .filter(SimulationRun.status == "completed")
         .scalar()
-        if sc_ids
-        else 0.0
     ) or 0.0
 
     recent_runs = sim_q.order_by(SimulationRun.created_at.desc()).limit(10).all()
@@ -113,13 +95,7 @@ def get_overview(
 
 
 @router.get("/agents")
-def get_agent_metrics(
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    sim_ids = accessible_simulation_ids(db, current_user)
-    if not sim_ids:
-        return []
+def get_agent_metrics(db: Session = Depends(get_db)):
     rows = (
         db.query(
             AgentExecutionRecord.agent_id,
@@ -127,7 +103,6 @@ def get_agent_metrics(
             func.avg(AgentExecutionRecord.duration_ms).label("avg_ms"),
             func.avg(AgentExecutionRecord.confidence).label("avg_conf"),
         )
-        .filter(AgentExecutionRecord.simulation_id.in_(sim_ids))
         .group_by(AgentExecutionRecord.agent_id)
         .all()
     )
@@ -143,14 +118,8 @@ def get_agent_metrics(
 
 
 @router.get("/domains")
-def get_domain_metrics(
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    sim_ids = accessible_simulation_ids(db, current_user)
-    if not sim_ids:
-        return []
-    evals = db.query(EvaluationRecord).filter(EvaluationRecord.simulation_id.in_(sim_ids)).all()
+def get_domain_metrics(db: Session = Depends(get_db)):
+    evals = db.query(EvaluationRecord).all()
     by_domain: dict[str, list] = {}
     for ev in evals:
         by_domain.setdefault(ev.domain_id, []).append(ev.metrics)

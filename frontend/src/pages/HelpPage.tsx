@@ -7,20 +7,18 @@ export const HelpPage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-4xl">
       <div>
-        <h1 className="text-xl font-bold text-[#F1F5F9] flex items-center gap-2">
+        <h1 className="text-2xl font-bold text-[#F1F5F9] flex items-center gap-2.5">
           <HelpCircle className="w-5 h-5 text-[#22D3EE]" /> {t("help_title")}
         </h1>
-        <p className="text-xs text-[#94A3B8]">
-          {t("help_subtitle")}
-        </p>
+        <p className="text-xs text-[#94A3B8] mt-1">{t("help_subtitle")}</p>
       </div>
 
-      <div className="mt-panel p-5 space-y-3 text-xs text-[#94A3B8] leading-relaxed">
+      <div className="mt-panel p-5 space-y-2.5 text-xs text-[#94A3B8] leading-relaxed">
         <h2 className="text-sm font-semibold text-[#F1F5F9]">{t("help_sec1Title")}</h2>
         <p>{t("help_sec1Body")}</p>
       </div>
 
-      <div className="mt-panel p-5 space-y-3 text-xs text-[#94A3B8] leading-relaxed">
+      <div className="mt-panel p-5 space-y-2.5 text-xs text-[#94A3B8] leading-relaxed">
         <h2 className="text-sm font-semibold text-[#F1F5F9]">{t("help_sec2Title")}</h2>
         <p>{t("help_sec2Body")}</p>
       </div>
@@ -29,7 +27,7 @@ export const HelpPage: React.FC = () => {
         <h2 className="text-sm font-semibold flex items-center gap-2">
           <ShieldAlert className="w-4 h-4" /> {t("help_sec3Title")}
         </h2>
-        <ul className="list-disc ps-5 space-y-1">
+        <ul className="list-disc ps-5 space-y-1.5">
           <li>{t("help_lim1")}</li>
           <li>{t("help_lim2")}</li>
           <li>{t("help_lim3")}</li>

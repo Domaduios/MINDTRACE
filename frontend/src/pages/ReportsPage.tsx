@@ -42,28 +42,29 @@ export const ReportsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-[#F1F5F9]">{t("rep_title")}</h1>
-        <p className="text-xs text-[#94A3B8]">
-          {t("rep_subtitle")}
-        </p>
+        <h1 className="text-2xl font-bold text-[#F1F5F9] flex items-center gap-2.5">
+          <FileText className="w-5 h-5 text-[#22D3EE]" />
+          {t("rep_title")}
+        </h1>
+        <p className="text-xs text-[#94A3B8] mt-1">{t("rep_subtitle")}</p>
       </div>
 
       <form onSubmit={handleGenerate} className="mt-panel p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
         <div className="lg:col-span-2">
-          <label className="block text-xs text-[#94A3B8] mb-1">{t("rep_docTitle")}</label>
+          <label className="block text-xs text-[#94A3B8] mb-1.5">{t("rep_docTitle")}</label>
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full bg-[#0B1224] border border-[#24324B] rounded-lg px-3 py-2 text-xs"
+            className="mt-input"
           />
         </div>
         <div>
-          <label className="block text-xs text-[#94A3B8] mb-1">{t("rep_type")}</label>
+          <label className="block text-xs text-[#94A3B8] mb-1.5">{t("rep_type")}</label>
           <select
             value={reportType}
             onChange={(e) => setReportType(e.target.value)}
-            className="w-full bg-[#0B1224] border border-[#24324B] rounded-lg px-3 py-2 text-xs"
+            className="mt-input"
           >
             <option value="cognitive_trace">{t("rep_optTrace")}</option>
             <option value="simulation">{t("rep_optSim")}</option>
@@ -72,11 +73,11 @@ export const ReportsPage: React.FC = () => {
           </select>
         </div>
         <div>
-          <label className="block text-xs text-[#94A3B8] mb-1">{t("rep_simRun")}</label>
+          <label className="block text-xs text-[#94A3B8] mb-1.5">{t("rep_simRun")}</label>
           <select
             value={simId}
             onChange={(e) => setSimId(e.target.value)}
-            className="w-full bg-[#0B1224] border border-[#24324B] rounded-lg px-3 py-2 text-xs"
+            className="mt-input"
           >
             <option value="">{t("rep_allRuns")}</option>
             {runs.map((r) => (
@@ -90,34 +91,33 @@ export const ReportsPage: React.FC = () => {
           <select
             value={format}
             onChange={(e) => setFormat(e.target.value)}
-            className="bg-[#0B1224] border border-[#24324B] rounded-lg px-2.5 py-2 text-xs"
+            className="mt-input w-24"
           >
             <option value="csv">CSV</option>
             <option value="json">JSON</option>
           </select>
-          <button
-            type="submit"
-            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#3B82F6] text-white text-xs font-medium"
-          >
+          <button type="submit" className="flex-1 mt-btn-primary">
             <FileText className="w-3.5 h-3.5" /> {t("rep_generate")}
           </button>
         </div>
       </form>
 
       <div className="mt-panel p-5 space-y-3">
-        <h2 className="text-sm font-semibold">{t("rep_exports")} ({reports.length})</h2>
+        <h2 className="text-sm font-semibold">
+          {t("rep_exports")} ({reports.length})
+        </h2>
         {reports.length === 0 ? (
-          <div className="text-xs text-[#94A3B8] py-4">{t("rep_empty")}</div>
+          <div className="text-xs text-[#94A3B8] py-8 text-center">{t("rep_empty")}</div>
         ) : (
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             {reports.map((rep) => (
               <div
                 key={rep.id}
-                className="p-3 rounded-lg bg-[#0B1224] border border-[#24324B] flex items-center justify-between text-xs"
+                className="p-3.5 rounded-xl bg-[#070B18]/80 border border-[#24324B] flex items-center justify-between gap-3 text-xs"
               >
                 <div>
                   <div className="font-semibold text-[#F1F5F9]">{rep.title}</div>
-                  <div className="text-[11px] text-[#94A3B8]">
+                  <div className="text-[11px] text-[#94A3B8] mt-0.5">
                     {rep.report_type} • {rep.format.toUpperCase()} • {new Date(rep.created_at).toLocaleString()}
                   </div>
                 </div>
@@ -125,7 +125,7 @@ export const ReportsPage: React.FC = () => {
                   href={api.reportDownloadUrl(rep.id)}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#15213A] border border-[#24324B] text-[#22D3EE] hover:bg-[#1E2E4E]"
+                  className="mt-btn-secondary text-[#22D3EE]"
                 >
                   <Download className="w-3.5 h-3.5" /> {t("rep_download")}
                 </a>

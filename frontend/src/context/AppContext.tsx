@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { Language, translations } from "../i18n/translations";
-import { api } from "../api/client";
 
 interface Toast {
   id: string;
@@ -16,7 +15,6 @@ interface AppContextValue {
   setActiveSimulationId: (id: string | null) => void;
   searchQuery: string;
   setSearchQuery: (q: string) => void;
-  user: any;
   notify: (type: "success" | "error" | "info", message: string) => void;
 }
 
@@ -30,7 +28,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     () => localStorage.getItem("mindtrace_active_sim")
   );
   const [searchQuery, setSearchQuery] = useState("");
-  const [user, setUser] = useState<any>({ full_name: "Dr. Scholar", role: "lead_researcher" });
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   const setLanguage = (lang: Language) => {
@@ -48,10 +45,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       localStorage.setItem("mindtrace_active_sim", activeSimulationId);
     }
   }, [activeSimulationId]);
-
-  useEffect(() => {
-    api.me().then(setUser).catch(() => {});
-  }, []);
 
   const t = (key: string): string => {
     return translations[language]?.[key] || translations.en[key] || key;
@@ -75,22 +68,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setActiveSimulationId,
         searchQuery,
         setSearchQuery,
-        user,
         notify,
       }}
     >
       {children}
       {/* Toast Notifications */}
-      <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm">
+      <div className="fixed bottom-5 end-5 z-50 flex flex-col gap-2.5 max-w-sm">
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`px-4 py-3 rounded-lg border text-sm font-medium shadow-lg backdrop-blur-md transition-all ${
+            className={`px-4 py-3 rounded-xl border text-sm font-medium shadow-2xl backdrop-blur-xl transition-all ${
               toast.type === "success"
-                ? "bg-[#101A30]/95 border-[#10B981]/60 text-[#10B981]"
+                ? "bg-[#0F172A]/95 border-[#10B981]/50 text-[#10B981]"
                 : toast.type === "error"
-                ? "bg-[#101A30]/95 border-[#EF4444]/60 text-[#EF4444]"
-                : "bg-[#101A30]/95 border-[#3B82F6]/60 text-[#22D3EE]"
+                ? "bg-[#0F172A]/95 border-[#EF4444]/50 text-[#EF4444]"
+                : "bg-[#0F172A]/95 border-[#22D3EE]/50 text-[#22D3EE]"
             }`}
           >
             {toast.message}

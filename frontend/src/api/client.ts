@@ -1,14 +1,12 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api/v1";
+const API_BASE =
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.PROD ? "/api/v1" : "http://localhost:8000/api/v1");
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const token = localStorage.getItem("mindtrace_token");
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     ...(options.headers as Record<string, string> | undefined),
   };
-  if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
-  }
 
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
@@ -30,8 +28,6 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
 export const api = {
   health: () => request<any>("/health"),
-  demoLogin: () => request<any>("/auth/demo-login", { method: "POST" }),
-  me: () => request<any>("/auth/me"),
 
   // Domains & Templates
   getDomains: () => request<any[]>("/domains"),
@@ -67,6 +63,8 @@ export const api = {
   getSimulationSnapshots: (id: string) => request<any[]>(`/simulations/${id}/snapshots`),
   getSimulationMessages: (id: string) => request<any[]>(`/simulations/${id}/messages`),
   getSimulationExecutions: (id: string) => request<any[]>(`/simulations/${id}/executions`),
+  explainSimulation: (id: string) =>
+    request<any>(`/simulations/${id}/explain`, { method: "POST" }),
   runWhatIf: (payload: any) =>
     request<any>("/simulations/what-if", { method: "POST", body: JSON.stringify(payload) }),
 

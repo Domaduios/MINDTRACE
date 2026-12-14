@@ -1,56 +1,35 @@
 from backend.core.config import get_settings
-from backend.database.models import MemoryAssociationRecord, MemoryItemRecord
+from backend.database.models import MemoryAssociationRecord, MemoryItemRecord, User
 from backend.domains.registry import get_domain
 from backend.orchestration.coordinator import CognitiveOrchestrator
 
 
-def test_strict_production_auth_mode_rejects_unauthenticated(client, monkeypatch):
-    monkeypatch.setenv("AUTH_MODE", "strict")
-    get_settings.cache_clear()
-    try:
-        # Unauthenticated requests must be rejected with 401
-        assert client.get("/api/v1/scenarios").status_code == 401
-        assert client.get("/api/v1/simulations").status_code == 401
-        assert client.get("/api/v1/memory").status_code == 401
-        assert client.get("/api/v1/reports").status_code == 401
+def test_public_platform_removes_fake_auth_and_users(client, db_session):
+    # Auth endpoints and fake scholar@mindtrace.lab user must not exist
+    assert client.post("/api/v1/auth/demo-login").status_code == 404
+    assert client.post("/api/v1/auth/login", json={"email": "x@y.com", "password": "123"}).status_code == 404
+    assert db_session.query(User).filter(User.email == "scholar@mindtrace.lab").first() is None
 
-        # Invalid token must be rejected
-        assert client.get(
-            "/api/v1/scenarios",
-            headers={"Authorization": "Bearer invalid.jwt.token"},
-        ).status_code == 401
-
-        # Demo login must be disabled in strict mode
-        assert client.post("/api/v1/auth/demo-login").status_code == 403
-
-        # Health remains accessible
-        assert client.get("/api/v1/health").status_code == 200
-
-        # Valid registration & JWT access works
-        reg = client.post(
-            "/api/v1/auth/register",
-            json={"email": "strict_user@mindtrace.lab", "full_name": "Strict User", "password": "strict-password-123"},
-        )
-        assert reg.status_code == 200
-        token = reg.json()["access_token"]
-        assert client.get("/api/v1/scenarios", headers={"Authorization": f"Bearer {token}"}).status_code == 200
-    finally:
-        monkeypatch.delenv("AUTH_MODE", raising=False)
-        get_settings.cache_clear()
+    # Core research APIs are directly accessible without fake login
+    assert client.get("/api/v1/health").status_code == 200
+    assert client.get("/api/v1/scenarios").status_code == 200
+    assert client.get("/api/v1/simulations").status_code == 200
+    assert client.get("/api/v1/memory").status_code == 200
+    assert client.get("/api/v1/reports").status_code == 200
 
 
-def test_rate_limiting_protects_auth_endpoints(client, monkeypatch):
-    monkeypatch.setenv("AUTH_RATE_LIMIT_PER_MINUTE", "3")
+def test_rate_limiting_protects_api_endpoints(client, monkeypatch):
+    monkeypatch.setenv("RATE_LIMIT_REQUESTS_PER_MINUTE", "3")
     get_settings.cache_clear()
     try:
         for _ in range(3):
-            r = client.post("/api/v1/auth/logout")
+            r = client.get("/api/v1/domains")
             assert r.status_code == 200
-        blocked = client.post("/api/v1/auth/logout")
+        blocked = client.get("/api/v1/domains")
         assert blocked.status_code == 429
         assert "Retry-After" in blocked.headers
     finally:
-        monkeypatch.delenv("AUTH_RATE_LIMIT_PER_MINUTE", raising=False)
+        monkeypatch.delenv("RATE_LIMIT_REQUESTS_PER_MINUTE", raising=False)
         get_settings.cache_clear()
 
 

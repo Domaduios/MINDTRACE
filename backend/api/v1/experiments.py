@@ -1,9 +1,8 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from backend.api.deps import accessible_scenario_ids, assert_scenario_access, get_current_user
 from backend.core.exceptions import NotFoundError
-from backend.database.models import ExperimentConfigRecord, ExperimentRunRecord, Scenario, User
+from backend.database.models import ExperimentConfigRecord, ExperimentRunRecord, Scenario
 from backend.database.session import get_db
 from backend.evaluation.experiments import ABLATION_PRESETS, execute_experiment
 from backend.schemas import ExperimentCreateRequest
@@ -19,14 +18,9 @@ def list_ablation_presets():
 @router.get("")
 def list_experiments(
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
-    sc_ids = accessible_scenario_ids(db, current_user)
-    if not sc_ids:
-        return []
     configs = (
         db.query(ExperimentConfigRecord)
-        .filter(ExperimentConfigRecord.scenario_id.in_(sc_ids))
         .order_by(ExperimentConfigRecord.created_at.desc())
         .all()
     )
@@ -70,12 +64,10 @@ def list_experiments(
 def create_and_run_experiment(
     payload: ExperimentCreateRequest,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     sc = db.get(Scenario, payload.scenario_id)
     if not sc:
         raise NotFoundError("Scenario", payload.scenario_id)
-    assert_scenario_access(sc, current_user, write=False)
     variants = ABLATION_PRESETS.get(payload.ablation_type, ABLATION_PRESETS["baseline_vs_core"])
     cfg = ExperimentConfigRecord(
         name=payload.name,

@@ -2,9 +2,8 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from backend.api.deps import accessible_simulation_ids, get_current_user
 from backend.core.exceptions import NotFoundError
-from backend.database.models import AgentExecutionRecord, AgentMessageRecord, AgentRecord, User
+from backend.database.models import AgentExecutionRecord, AgentMessageRecord, AgentRecord
 from backend.database.session import get_db
 
 router = APIRouter(prefix="/agents", tags=["Agents"])
@@ -37,14 +36,9 @@ def list_agents(db: Session = Depends(get_db)):
 def list_recent_messages(
     limit: int = 50,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
-    sim_ids = accessible_simulation_ids(db, current_user)
-    if not sim_ids:
-        return []
     msgs = (
         db.query(AgentMessageRecord)
-        .filter(AgentMessageRecord.simulation_id.in_(sim_ids))
         .order_by(AgentMessageRecord.created_at.desc())
         .limit(limit)
         .all()

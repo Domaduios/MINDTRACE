@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AppProvider } from "../context/AppContext";
+import { Layout } from "../components/Layout";
 import { DashboardPage } from "../pages/DashboardPage";
 import { ScenarioBuilderPage } from "../pages/ScenarioBuilderPage";
 import { CognitiveStudioPage } from "../pages/CognitiveStudioPage";
@@ -269,5 +270,24 @@ describe("MINDTRACE Studio — All 14 Pages Behavioral Tests", () => {
     fireEvent.click(screen.getByText("حفظ التفضيلات"));
     expect(localStorage.getItem("mindtrace_default_seed")).toBe("42");
     expect(localStorage.getItem("mindtrace_wm_cap")).toBe("7");
+  });
+
+  it("Layout uses top navigation bar without sidebar or fake user profile", async () => {
+    mockFetch({
+      "/health": { status: "healthy", app: "MINDTRACE", version: "1.0.0" },
+    });
+
+    const { container } = wrap(
+      <Layout>
+        <div>Workspace Body</div>
+      </Layout>
+    );
+
+    expect(container.querySelector("aside")).toBeNull();
+    expect(container.querySelector("header")).not.toBeNull();
+    expect(screen.queryByText("Dr. Scholar")).toBeNull();
+    expect(screen.getByText("Cognition & Labs")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Cognition & Labs"));
+    expect(await screen.findByText("Memory Explorer")).toBeInTheDocument();
   });
 });

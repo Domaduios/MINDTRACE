@@ -1,10 +1,8 @@
 from fastapi import APIRouter, Depends
-from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
-from backend.api.deps import accessible_simulation_ids, assert_memory_access, get_current_user
 from backend.core.exceptions import NotFoundError
-from backend.database.models import MemoryAssociationRecord, MemoryItemRecord, User
+from backend.database.models import MemoryAssociationRecord, MemoryItemRecord
 from backend.database.session import get_db
 from backend.schemas import MemoryCreateRequest
 
@@ -35,29 +33,13 @@ def list_memories(
     q: str | None = None,
     limit: int = 100,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
-    sim_ids = accessible_simulation_ids(db, current_user)
     query = db.query(MemoryItemRecord)
-    # Show memories belonging to accessible simulations, domain/system knowledge, or owned by current user
-    sim_filter = MemoryItemRecord.simulation_id.in_(sim_ids) if sim_ids else False
-    query = query.filter(
-        or_(
-            sim_filter,
-            MemoryItemRecord.simulation_id.is_(None),
-        )
-    )
     if memory_type:
         query = query.filter(MemoryItemRecord.memory_type == memory_type)
     if domain_id:
         query = query.filter(MemoryItemRecord.domain_id == domain_id)
     items = query.order_by(MemoryItemRecord.created_at.desc()).limit(limit).all()
-    # Filter out another user's private manual memories
-    items = [
-        m
-        for m in items
-        if not (m.provenance.startswith("user:") and m.provenance != f"user:{current_user.id}")
-    ]
     if q:
         ql = q.lower()
         items = [m for m in items if ql in m.title.lower() or any(ql in str(t).lower() for t in m.tags)]
@@ -68,7 +50,6 @@ def list_memories(
 def create_memory(
     payload: MemoryCreateRequest,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     item = MemoryItemRecord(
         domain_id=payload.domain_id,
@@ -78,7 +59,7 @@ def create_memory(
         tags=payload.tags,
         importance=payload.importance,
         retrieval_score=payload.importance,
-        provenance=f"user:{current_user.id}",
+        provenance="researcher_entry",
     )
     db.add(item)
     db.commit()
@@ -90,12 +71,10 @@ def create_memory(
 def get_memory(
     memory_id: str,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     m = db.get(MemoryItemRecord, memory_id)
     if not m:
         raise NotFoundError("MemoryItem", memory_id)
-    assert_memory_access(db, m, current_user, write=False)
     assocs = (
         db.query(MemoryAssociationRecord)
         .filter(
@@ -123,12 +102,10 @@ def get_memory(
 def delete_memory(
     memory_id: str,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     m = db.get(MemoryItemRecord, memory_id)
     if not m:
         raise NotFoundError("MemoryItem", memory_id)
-    assert_memory_access(db, m, current_user, write=True)
     db.delete(m)
     db.commit()
     return {"deleted": True, "id": memory_id}

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CheckCircle, Copy, Play, Plus, Trash2 } from "lucide-react";
+import { CheckCircle, Copy, Layers, Play, Plus, Sliders, Sparkles, Trash2 } from "lucide-react";
 import { api } from "../api/client";
 import { useApp } from "../context/AppContext";
 
@@ -22,6 +22,7 @@ export const ScenarioBuilderPage: React.FC = () => {
   const [obsUrgency, setObsUrgency] = useState(0.75);
   const [obsReliability, setObsReliability] = useState(0.9);
   const [validationMsg, setValidationMsg] = useState<string | null>(null);
+  const [validationOk, setValidationOk] = useState<boolean>(true);
   const [runningId, setRunningId] = useState<string | null>(null);
 
   const loadAll = async () => {
@@ -80,6 +81,7 @@ export const ScenarioBuilderPage: React.FC = () => {
 
   const handleValidate = async () => {
     const res = await api.validateScenario(buildPayload());
+    setValidationOk(res.valid);
     if (res.valid) {
       setValidationMsg("Valid scenario configuration.");
       notify("success", "Scenario validated successfully.");
@@ -115,27 +117,35 @@ export const ScenarioBuilderPage: React.FC = () => {
     }
   };
 
+  const filteredScenarios = scenarios.filter(
+    (sc) =>
+      !searchQuery ||
+      sc.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      sc.domain_id.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-[#F1F5F9]">{t("sc_title")}</h1>
-          <p className="text-xs text-[#94A3B8]">
-            {t("sc_subtitle")}
-          </p>
+          <h1 className="text-2xl font-bold text-[#F1F5F9] flex items-center gap-2.5">
+            <Sliders className="w-5 h-5 text-[#22D3EE]" />
+            {t("sc_title")}
+          </h1>
+          <p className="text-xs text-[#94A3B8] mt-1">{t("sc_subtitle")}</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Form */}
-        <form onSubmit={handleCreate} className="mt-panel p-5 lg:col-span-2 space-y-4">
+        {/* Scenario Configuration Form */}
+        <form onSubmit={handleCreate} className="mt-panel p-6 lg:col-span-2 space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#94A3B8] mb-1">{t("sc_domain")}</label>
+              <label className="block text-xs font-medium text-[#94A3B8] mb-1.5">{t("sc_domain")}</label>
               <select
                 value={selectedDomain}
                 onChange={(e) => setSelectedDomain(e.target.value)}
-                className="w-full bg-[#0B1224] border border-[#24324B] rounded-lg px-3 py-2 text-sm text-[#F1F5F9]"
+                className="mt-input text-sm"
               >
                 {domains.map((d) => (
                   <option key={d.id} value={d.id}>
@@ -145,28 +155,31 @@ export const ScenarioBuilderPage: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#94A3B8] mb-1">{t("sc_name")}</label>
+              <label className="block text-xs font-medium text-[#94A3B8] mb-1.5">{t("sc_name")}</label>
               <input
                 type="text"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={t("sc_namePlaceholder")}
-                className="w-full bg-[#0B1224] border border-[#24324B] rounded-lg px-3 py-2 text-sm text-[#F1F5F9]"
+                className="mt-input text-sm"
               />
             </div>
           </div>
 
           {activeDomainObj?.templates?.length > 0 && (
-            <div>
-              <div className="text-xs font-medium text-[#94A3B8] mb-1.5">{t("sc_loadTemplate")}</div>
+            <div className="p-3.5 rounded-xl bg-[#070B18]/70 border border-[#24324B] space-y-2">
+              <div className="text-[11px] font-semibold text-[#94A3B8] flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-[#22D3EE]" />
+                {t("sc_loadTemplate")}
+              </div>
               <div className="flex flex-wrap gap-2">
                 {activeDomainObj.templates.map((tpl: any) => (
                   <button
                     key={tpl.id}
                     type="button"
                     onClick={() => applyTemplate(tpl)}
-                    className="px-3 py-1.5 rounded-lg bg-[#15213A] hover:bg-[#1E2E4E] border border-[#24324B] text-xs text-[#22D3EE]"
+                    className="px-3 py-1.5 rounded-lg bg-[#101A30] hover:bg-[#15213A] border border-[#24324B] hover:border-[#22D3EE]/50 text-xs text-[#22D3EE] transition-colors"
                   >
                     {tpl.name}
                   </button>
@@ -176,30 +189,36 @@ export const ScenarioBuilderPage: React.FC = () => {
           )}
 
           <div>
-            <label className="block text-xs font-medium text-[#94A3B8] mb-1">{t("sc_description")}</label>
+            <label className="block text-xs font-medium text-[#94A3B8] mb-1.5">{t("sc_description")}</label>
             <textarea
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder={t("sc_descPlaceholder")}
-              className="w-full bg-[#0B1224] border border-[#24324B] rounded-lg px-3 py-2 text-sm text-[#F1F5F9]"
+              className="mt-input text-sm"
             />
           </div>
 
-          <div className="p-4 rounded-lg bg-[#0B1224] border border-[#24324B] space-y-3">
-            <div className="text-xs font-semibold text-[#F1F5F9]">{t("sc_primaryObs")}</div>
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          {/* Primary Observation Card */}
+          <div className="p-4 rounded-xl bg-[#070B18]/80 border border-[#24324B] space-y-3">
+            <div className="text-xs font-semibold text-[#F1F5F9] flex items-center gap-2">
+              <Layers className="w-3.5 h-3.5 text-[#8B5CF6]" />
+              {t("sc_primaryObs")}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
               <div className="sm:col-span-2">
                 <label className="block text-[11px] text-[#94A3B8] mb-1">{t("sc_label")}</label>
                 <input
                   type="text"
                   value={obsLabel}
                   onChange={(e) => setObsLabel(e.target.value)}
-                  className="w-full bg-[#101A30] border border-[#24324B] rounded px-2.5 py-1.5 text-xs"
+                  className="mt-input"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-[#94A3B8] mb-1">{t("sc_severity")} ({obsSeverity})</label>
+                <label className="block text-[11px] text-[#94A3B8] mb-1">
+                  {t("sc_severity")} ({obsSeverity.toFixed(2)})
+                </label>
                 <input
                   type="range"
                   min="0"
@@ -207,11 +226,13 @@ export const ScenarioBuilderPage: React.FC = () => {
                   step="0.05"
                   value={obsSeverity}
                   onChange={(e) => setObsSeverity(parseFloat(e.target.value))}
-                  className="w-full"
+                  className="w-full accent-[#22D3EE] mt-2"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-[#94A3B8] mb-1">{t("sc_urgency")} ({obsUrgency})</label>
+                <label className="block text-[11px] text-[#94A3B8] mb-1">
+                  {t("sc_urgency")} ({obsUrgency.toFixed(2)})
+                </label>
                 <input
                   type="range"
                   min="0"
@@ -219,15 +240,16 @@ export const ScenarioBuilderPage: React.FC = () => {
                   step="0.05"
                   value={obsUrgency}
                   onChange={(e) => setObsUrgency(parseFloat(e.target.value))}
-                  className="w-full"
+                  className="w-full accent-[#8B5CF6] mt-2"
                 />
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {/* Constraints & Cognitive Parameters */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div>
-              <label className="block text-xs text-[#94A3B8] mb-1">{t("sc_budget")}</label>
+              <label className="block text-xs text-[#94A3B8] mb-1.5">{t("sc_budget")}</label>
               <input
                 type="number"
                 step="0.05"
@@ -235,11 +257,11 @@ export const ScenarioBuilderPage: React.FC = () => {
                 max="5"
                 value={budget}
                 onChange={(e) => setBudget(parseFloat(e.target.value))}
-                className="w-full bg-[#0B1224] border border-[#24324B] rounded-lg px-3 py-1.5 text-sm"
+                className="mt-input text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs text-[#94A3B8] mb-1">{t("sc_maxRisk")}</label>
+              <label className="block text-xs text-[#94A3B8] mb-1.5">{t("sc_maxRisk")}</label>
               <input
                 type="number"
                 step="0.05"
@@ -247,26 +269,27 @@ export const ScenarioBuilderPage: React.FC = () => {
                 max="1"
                 value={maxRisk}
                 onChange={(e) => setMaxRisk(parseFloat(e.target.value))}
-                className="w-full bg-[#0B1224] border border-[#24324B] rounded-lg px-3 py-1.5 text-sm"
+                className="mt-input text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs text-[#94A3B8] mb-1">{t("sc_attentionCap")}</label>
+              <label className="block text-xs text-[#94A3B8] mb-1.5">{t("sc_attentionCap")}</label>
               <input
                 type="number"
                 min="1"
                 max="10"
                 value={attentionCap}
                 onChange={(e) => setAttentionCap(parseInt(e.target.value, 10))}
-                className="w-full bg-[#0B1224] border border-[#24324B] rounded-lg px-3 py-1.5 text-sm"
+                className="mt-input text-sm"
               />
             </div>
-            <div className="flex items-end pb-1.5">
+            <div className="flex items-end pb-2">
               <label className="inline-flex items-center gap-2 text-xs text-[#F1F5F9] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={affectiveEnabled}
                   onChange={(e) => setAffectiveEnabled(e.target.checked)}
+                  className="rounded border-[#24324B] accent-[#22D3EE]"
                 />
                 {t("sc_affective")}
               </label>
@@ -274,83 +297,93 @@ export const ScenarioBuilderPage: React.FC = () => {
           </div>
 
           {validationMsg && (
-            <div className="text-xs px-3 py-2 rounded bg-[#10B981]/10 border border-[#10B981]/30 text-[#10B981]">
+            <div
+              className={`text-xs px-3.5 py-2.5 rounded-xl border ${
+                validationOk
+                  ? "bg-[#10B981]/10 border-[#10B981]/30 text-[#10B981]"
+                  : "bg-[#EF4444]/10 border-[#EF4444]/30 text-[#EF4444]"
+              }`}
+            >
               {validationMsg}
             </div>
           )}
 
-          <div className="flex items-center gap-3 pt-2">
-            <button
-              type="button"
-              onClick={handleValidate}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#15213A] border border-[#24324B] text-xs font-medium hover:bg-[#1E2E4E]"
-            >
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <button type="button" onClick={handleValidate} className="mt-btn-secondary">
               <CheckCircle className="w-4 h-4 text-[#10B981]" /> {t("sc_validate")}
             </button>
-            <button
-              type="submit"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-medium"
-            >
+            <button type="submit" className="mt-btn-primary">
               <Plus className="w-4 h-4" /> {t("sc_save")}
             </button>
           </div>
         </form>
 
         {/* Saved Scenarios List */}
-        <div className="mt-panel p-5 space-y-3">
-          <h2 className="text-sm font-semibold text-[#F1F5F9]">{t("sc_savedList")} ({scenarios.length})</h2>
-          <div className="space-y-2.5 max-h-[540px] overflow-y-auto pe-1">
-            {scenarios
-              .filter(
-                (sc) =>
-                  !searchQuery ||
-                  sc.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                  sc.domain_id.toLowerCase().includes(searchQuery.toLowerCase())
-              )
-              .map((sc) => (
-              <div key={sc.id} className="p-3 rounded-lg bg-[#0B1224] border border-[#24324B] space-y-2">
-                <div className="flex items-start justify-between gap-2">
+        <div className="mt-panel p-5 flex flex-col">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-sm font-semibold text-[#F1F5F9]">
+              {t("sc_savedList")} ({filteredScenarios.length})
+            </h2>
+          </div>
+          <div className="space-y-3 max-h-[560px] overflow-y-auto pe-1 flex-1">
+            {filteredScenarios.length === 0 ? (
+              <div className="text-center py-10 text-xs text-[#94A3B8]">
+                No scenarios match your current filter.
+              </div>
+            ) : (
+              filteredScenarios.map((sc) => (
+                <div
+                  key={sc.id}
+                  className="p-3.5 rounded-xl bg-[#070B18]/80 border border-[#24324B] hover:border-[#3B82F6]/40 transition-all space-y-2.5"
+                >
                   <div>
                     <div className="text-xs font-semibold text-[#F1F5F9]">{sc.name}</div>
-                    <div className="text-[11px] text-[#94A3B8]">
-                      {sc.domain_id} {sc.is_demo && "• Demo"}
+                    <div className="flex items-center gap-2 mt-1">
+                      <span className="text-[10px] px-2 py-0.5 rounded-md bg-[#101A30] border border-[#24324B] text-[#94A3B8]">
+                        {sc.domain_id}
+                      </span>
+                      {sc.is_demo && (
+                        <span className="text-[10px] px-2 py-0.5 rounded-md bg-[#3B82F6]/15 text-[#22D3EE]">
+                          Demo
+                        </span>
+                      )}
                     </div>
                   </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => handleRun(sc.id)}
+                      disabled={runningId === sc.id}
+                      className="flex-1 mt-btn-primary py-1.5"
+                    >
+                      <Play className="w-3.5 h-3.5" />
+                      {runningId === sc.id ? t("running") : "Run"}
+                    </button>
+                    <button
+                      onClick={async () => {
+                        await api.duplicateScenario(sc.id);
+                        notify("success", "Scenario duplicated");
+                        loadAll();
+                      }}
+                      className="p-2 rounded-xl bg-[#101A30] border border-[#24324B] text-[#94A3B8] hover:text-[#F1F5F9]"
+                      title="Duplicate"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      onClick={async () => {
+                        await api.deleteScenario(sc.id);
+                        notify("info", "Scenario deleted");
+                        loadAll();
+                      }}
+                      className="p-2 rounded-xl bg-[#101A30] border border-[#24324B] text-[#94A3B8] hover:text-[#EF4444]"
+                      title="Delete"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => handleRun(sc.id)}
-                    disabled={runningId === sc.id}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-medium"
-                  >
-                    <Play className="w-3.5 h-3.5" />
-                    {runningId === sc.id ? "Running..." : "Run"}
-                  </button>
-                  <button
-                    onClick={async () => {
-                      await api.duplicateScenario(sc.id);
-                      notify("success", "Scenario duplicated");
-                      loadAll();
-                    }}
-                    className="p-1.5 rounded bg-[#15213A] border border-[#24324B] text-[#94A3B8] hover:text-[#F1F5F9]"
-                    title="Duplicate"
-                  >
-                    <Copy className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    onClick={async () => {
-                      await api.deleteScenario(sc.id);
-                      notify("info", "Scenario deleted");
-                      loadAll();
-                    }}
-                    className="p-1.5 rounded bg-[#15213A] border border-[#24324B] text-[#94A3B8] hover:text-[#EF4444]"
-                    title="Delete"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
       </div>
